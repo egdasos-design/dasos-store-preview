@@ -1117,7 +1117,7 @@ html .grid .card .ph::before{
   html .grid .card:hover .ph::before{opacity:1;animation:dsSheen .85s var(--ds-ease) forwards}
 }
 @keyframes dsSheen{to{transform:translateX(60%)}}
-html .grid .card .ph img{will-change:transform}
+html .grid .card:hover .ph img{will-change:transform}
 html .grid .card .ci h3{font-weight:800;letter-spacing:-.005em}
 
 /* ---------- skeletons ---------- */
@@ -1133,7 +1133,9 @@ html .grid .card .ci h3{font-weight:800;letter-spacing:-.005em}
 @keyframes dsSkel{from{background-position:130% 0}to{background-position:-30% 0}}
 
 /* ---------- page transition ---------- */
-@keyframes dsPageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* fade only: a filled transform on #app would make it the containing block
+   for every position:fixed descendant (his sticky buy bar stopped sticking) */
+@keyframes dsPageIn{from{opacity:0}to{opacity:1}}
 html #app.ds-page{animation:dsPageIn .42s var(--ds-ease) both}
 #ds-route-line{
   position:fixed;top:0;left:0;height:2px;width:0;z-index:2147483100;pointer-events:none;
@@ -1450,7 +1452,7 @@ html #app .hero2 .hb .btn.o:hover{background:rgba(253,246,245,.16)!important;bor
 #pkm .pkp>h2,#pkm .pkp>p,#pkm .pksp,#pkm .pkres{display:none!important}
 #pkm .pkp{width:min(340px,92vw)!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;perspective:1400px}
 #pkm .pkx{top:10px!important;inset-inline-start:10px!important;z-index:5}
-.dsc{position:relative;display:grid;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.22,.78,.16,1);will-change:transform}
+.dsc{position:relative;display:grid;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.22,.78,.16,1)}
 .dsc.flip{transform:rotateY(180deg)}
 .dsc-face{
   grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;
@@ -1572,7 +1574,7 @@ html .hero2 .ds-rot{margin-top:8px!important}
    ============================================================ */
 html body #pkpill{
   position:fixed!important;left:0!important;right:auto!important;
-  top:50%!important;bottom:auto!important;transform:translateY(-50%);
+  top:auto!important;bottom:96px!important;transform:none;
   width:34px!important;height:46px!important;padding:0!important;border:0!important;
   border-radius:0 14px 14px 0!important;
   background:#171310!important;color:#FDF6F5!important;
@@ -1588,7 +1590,9 @@ html body #pkpill::before{
   background-repeat:no-repeat;background-position:center;background-size:18px 18px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F6EFE4' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4' rx='1'/%3E%3Cpath d='M12 8v13'/%3E%3Cpath d='M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7'/%3E%3Cpath d='M7.5 8a2.5 2.5 0 0 1 0-5A4.8 4.8 0 0 1 12 8a4.8 4.8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5'/%3E%3C/svg%3E");
 }
-html body #pkpill:active{transform:translateY(-50%) scale(.94)}
+html body #pkpill:active{transform:scale(.94)}
+/* lift clear of the product page's sticky buy bar */
+html body:has(#app .pv .stk) #pkpill{bottom:130px!important}
 
 html body .dsg{position:fixed;inset:0;z-index:2147483050;pointer-events:none}
 html body .dsg[aria-hidden="true"]{pointer-events:none}
@@ -1744,6 +1748,218 @@ html .btn.o:hover{background:rgba(162,56,63,.07)!important;border-color:rgba(124
 html .btn.dk{background:#171310!important;color:#FDF6F5!important;border-color:#171310!important}
 html .btn.dk:hover{background:#241A1B!important;border-color:#241A1B!important}
 html .btn.rd{background:transparent!important;color:#8E3138!important;border-color:rgba(124,43,51,.40)!important}
+
+/* ============================================================
+   add to cart — the photo drops into a drawn bag, the bag dips,
+   the badge ticks. Purely visual; his add, cart and totals are his.
+   ============================================================ */
+.ds-flyimg{
+  position:fixed;z-index:70;pointer-events:none;object-fit:cover;
+  border-radius:14px;border:2px solid #171310;background:#F2DEDC;
+  will-change:transform,opacity;
+}
+.ds-flybag{
+  position:fixed;z-index:71;pointer-events:none;
+  transform-origin:50% 92%;will-change:transform;
+  filter:drop-shadow(0 10px 18px rgba(23,19,15,.28));
+}
+.ds-flybag svg{display:block;width:100%;height:100%;overflow:visible}
+.ds-flybag.ds-dip{animation:dsBagDip .46s cubic-bezier(.3,.9,.3,1)}
+@keyframes dsBagDip{
+  0%{transform:translateY(0) scale(1)}
+  26%{transform:translateY(3px) scale(.955)}
+  62%{transform:translateY(-1.5px) scale(1.015)}
+  100%{transform:translateY(0) scale(1)}
+}
+html header .hct #bdg.ds-pop{animation:dsBadgePop .42s cubic-bezier(.3,1.5,.5,1)}
+@keyframes dsBadgePop{
+  0%{transform:scale(1)}
+  32%{transform:scale(1.34)}
+  100%{transform:scale(1)}
+}
+@media (prefers-reduced-motion:reduce){
+  .ds-flybag,.ds-flyimg{display:none!important}
+  html header .hct #bdg.ds-pop{animation:none!important}
+}
+
+/* ============================================================
+   gallery: no arrows, colour swatches ride on the photo
+   ============================================================ */
+html #app .pv .stage .ar{display:none!important}
+html #app .pv .stage{touch-action:pan-y;overflow:hidden}
+
+/* the colour cluster, floating in the photo's top-left corner */
+html #app .pv .dsc-col{
+  position:absolute;top:12px;left:12px;z-index:3;
+  display:flex;align-items:center;gap:9px;flex-wrap:nowrap;
+  margin:0!important;padding:7px 9px;border-radius:999px;
+  background:rgba(255,255,255,.88);
+  border:1px solid rgba(255,255,255,.62);
+  box-shadow:0 6px 18px -10px rgba(23,19,15,.45);
+  max-width:calc(100% - 24px);
+}
+html #app .pv .dsc-col .h3{
+  margin:0!important;font:600 11px/1.4 Cairo,sans-serif!important;
+  color:#5C4A4C!important;letter-spacing:0;white-space:nowrap;
+}
+html #app .pv .dsc-col .h3 b{color:#7C2B33;font-weight:800}
+html #app .pv .dsc-col .sw{display:flex;align-items:center;gap:10px;margin:0!important;flex-wrap:nowrap}
+html #app .pv .dsc-col .dot{
+  width:24px!important;height:24px!important;min-width:24px;
+  border:1px solid rgba(23,19,15,.20)!important;border-radius:50%!important;
+  padding:0;background:var(--c);box-shadow:0 1px 3px rgba(23,19,15,.18)!important;
+  transition:box-shadow .18s ease,transform .18s ease;position:relative;
+}
+html #app .pv .dsc-col .dot[aria-pressed="true"]{
+  box-shadow:0 0 0 2px #fff,0 0 0 4px #7C2B33!important;
+}
+html #app .pv .dsc-col .dot::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+html #app .pv .dsc-col .dot:active{transform:scale(.9)}
+
+/* ============================================================
+   product page sticky bar: secondary "design it" action in the
+   red family (his navy #14192A is off-palette). Layout untouched.
+   ============================================================ */
+html #app .stk .stk-d{
+  background:#FFFFFF!important;color:#7C2B33!important;
+  border:2px solid #7C2B33!important;
+}
+html #app .stk .stk-d svg{stroke:#7C2B33!important}
+html #app .stk .stk-d:hover{background:#FAF1F0!important}
+html #app .stk .stk-d:active{background:#F2DEDC!important}
+
+/* ============================================================
+   his own add-to-cart bag (#bga, drawn by dzx.js) was navy with a
+   burnt-orange handle. Same box, same timing: repainted into the
+   red family. The bag artwork itself is swapped in motion.js.
+   ============================================================ */
+html body #bga{background:rgba(26,12,14,.34)!important}
+html body #bga .ok{color:#171310!important;font-weight:800!important}
+html body #bga .w i{background:#A2383F!important}
+html body #bga .w i:nth-of-type(even){background:#F2C9C7!important}
+html body #bga .w i:nth-of-type(3n){background:#7C2B33!important}
+html body #bga svg.bk path{stroke:#A2383F!important}
+html body #bga svg.bk path[fill]{fill:#2A1416!important}
+html body #bga img{border-color:#FFFFFF!important}
+
+/* lift his bag composition so the bag never sits on the price or the two
+   info cards under the gallery */
+html body #bga svg{bottom:106px!important}
+html body #bga img{bottom:132px!important}
+
+/* ============================================================
+   reviews: real customer screenshots, presented as cards.
+   Same markup, same data, same carousel: presentation only.
+   ============================================================ */
+html #app .rvw{padding-block:26px}
+html #app .rvw .hw2h h2{letter-spacing:-.01em}
+html #app .rvw .rv-w{margin-top:16px}
+html #app .rvw .rv-r{gap:14px;padding:2px 2px 10px;scroll-padding-inline-start:2px}
+html #app .rvw .rv-c{
+  flex:0 0 87%;scroll-snap-align:center;
+  display:flex;flex-direction:column;gap:10px;
+  padding:16px 16px 14px;border-radius:20px;
+  background:#FFFFFF;border:1px solid rgba(124,43,51,.14);
+  box-shadow:0 10px 26px -22px rgba(23,19,15,.55),0 1px 0 rgba(255,255,255,.9) inset;
+  margin:0;
+}
+html #app .rvw .rv-c figcaption{order:1;font:800 15px/1.4 Cairo,sans-serif;color:#171310;display:flex;align-items:center;gap:8px}
+html #app .rvw .rv-c figcaption::before{
+  content:"";width:26px;height:26px;border-radius:50%;flex:0 0 26px;
+  background:linear-gradient(135deg,#A2383F,#7C2B33);
+  box-shadow:0 2px 6px -2px rgba(124,43,51,.6);
+}
+html #app .rvw .rv-s{order:2;display:flex;align-items:center;gap:3px;font-size:0;letter-spacing:0;line-height:0;margin:0;color:transparent}
+html #app .rvw .rv-s i{display:block;width:15px;height:15px}
+html #app .rvw .rv-s i svg{display:block;width:15px;height:15px;fill:rgba(162,56,63,.20)}
+html #app .rvw .rv-s i.on svg{fill:#A2383F}
+/* a one-word review carries the card instead of sitting there small */
+html #app .rvw .rv-c blockquote.ds-lead{font:800 23px/1.35 Cairo,sans-serif;color:#7C2B33;letter-spacing:-.01em}
+html #app .rvw .rv-c blockquote{
+  order:3;margin:0;font:500 14px/1.75 Cairo,sans-serif;color:#4A3A3C;
+  border:0;padding:0;
+}
+html #app .rvw .rv-i{
+  order:4;display:block;width:100%;max-height:none;margin:0;
+  object-fit:contain;object-position:top center;
+  border-radius:14px;background:#FAF1F0;
+  border:1px solid rgba(124,43,51,.12);padding:6px;max-height:340px;
+}
+/* one review: no arrows, no pagination dash */
+html #app .rvw .rv-d:has(>i:only-child){display:none}
+html #app .rvw .rv-w:has(.rv-r>.rv-c:only-child) .rv-a{display:none}
+html #app .rvw .rv-d{gap:7px;margin-top:14px;align-items:center}
+html #app .rvw .rv-d i{
+  width:7px;height:7px;border-radius:999px;background:rgba(124,43,51,.22);
+  transition:width .28s cubic-bezier(.22,.78,.16,1),background .28s;
+}
+html #app .rvw .rv-d i.on{width:22px;background:#A2383F}
+html #app .rvw .rv-a{
+  width:34px;height:34px;border-radius:50%;
+  background:#FFFFFF;color:#7C2B33;border:1px solid rgba(124,43,51,.22);
+  box-shadow:0 6px 16px -10px rgba(23,19,15,.5);
+  font-size:18px;line-height:1;
+}
+html #app .rvw .rv-a:active{transform:scale(.94)}
+
+/* ============================================================
+   notify-me: the bell that replaces the buy button on a sold-out
+   piece, and the three-field sheet (preview storage only)
+   ============================================================ */
+html #app .pv .err{color:#7C2B33;font-weight:700}
+html #app .ntf{display:block;margin:12px 0 4px}
+html #app .dsn-bell{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;height:52px;border:0;border-radius:14px;
+  background:#171310;color:#FFFFFF;font:800 15px/1 Cairo,sans-serif;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .16s cubic-bezier(.22,.78,.16,1),background .2s;
+}
+html #app .dsn-bell:active{transform:scale(.985)}
+html #app .dsn-bell .dsn-ic{display:flex;width:20px;height:20px;color:#F2C9C7}
+html #app .dsn-bell .dsn-ic svg{width:20px;height:20px;transform-origin:50% 10%}
+@media (prefers-reduced-motion:no-preference){
+  html #app .dsn-bell .dsn-ic svg{animation:dsnRing 3.4s ease-in-out infinite}
+}
+@keyframes dsnRing{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(11deg)}92%{transform:rotate(-9deg)}95%{transform:rotate(6deg)}}
+html #app .dsn-bell.on{background:#7C2B33}
+html #app .dsn-bell.on .dsn-ic{color:#FFFFFF}
+
+html body .dsn{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+html body .dsn.on{pointer-events:auto}
+html body .dsn-bg{position:absolute;inset:0;background:rgba(23,19,15,.42);opacity:0;transition:opacity .26s}
+html body .dsn.on .dsn-bg{opacity:1}
+html body .dsn-sheet{
+  position:relative;width:100%;max-width:460px;background:#FFFFFF;
+  border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -18px 40px -24px rgba(23,19,15,.6);
+  transform:translateY(14px);opacity:0;transition:transform .3s cubic-bezier(.22,.78,.16,1),opacity .24s;
+}
+html body .dsn.on .dsn-sheet{transform:none;opacity:1}
+html body .dsn-x{position:absolute;inset-inline-end:12px;top:12px;width:32px;height:32px;border:0;border-radius:50%;background:#FAF1F0;color:#7C2B33;font-size:15px;cursor:pointer}
+html body .dsn-sheet h3{margin:0 0 2px;font:800 18px/1.35 Cairo,sans-serif;color:#171310}
+html body .dsn-sub{margin:0 0 14px;font:500 12.5px/1.5 Cairo,sans-serif;color:#6E5F60}
+html body .dsn-sheet label{display:block;margin:0 0 10px;font:700 12.5px/1.6 Cairo,sans-serif;color:#4A3A3C}
+html body .dsn-i{
+  display:block;width:100%;margin-top:5px;height:46px;padding:0 13px;
+  border:1px solid rgba(124,43,51,.20);border-radius:12px;background:#FFFDFC;
+  font:500 15px/1 Cairo,sans-serif;color:#171310;outline:none;
+}
+html body .dsn-i:focus{border-color:#A2383F;box-shadow:0 0 0 3px rgba(162,56,63,.12)}
+html body .dsn-err{margin:0 0 8px;min-height:16px;font:700 12px/1.4 Cairo,sans-serif;color:#A2383F}
+html body .dsn-send{
+  width:100%;height:50px;border:0;border-radius:14px;background:#171310;color:#FFF;
+  font:800 15px/1 Cairo,sans-serif;cursor:pointer;
+}
+html body .dsn-send:active{transform:scale(.99)}
+html body .dsn-done{text-align:center;padding:14px 6px 6px}
+html body .dsn-done h3{margin:10px 0 6px}
+html body .dsn-done p{margin:0;font:500 13px/1.7 Cairo,sans-serif;color:#6E5F60}
+html body .dsn-tick{
+  width:54px;height:54px;margin:0 auto;border-radius:50%;
+  background:rgba(162,56,63,.10);color:#A2383F;font-size:26px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+}
 
 </style>
 <style id="ds-admin">
@@ -3811,12 +4027,11 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     var h3 = sw && sw.previousElementSibling;
     if (!sw || !h3 || !h3.classList.contains('h3')) return;
     if (pv.querySelector('.dsc-col')) { splitName(h3); return; }
-    var th = pv.querySelector('.gal .th');
-    var anchor = th || pv.querySelector('.gal');
-    if (!anchor) return;
+    var stage = pv.querySelector('.gal .stage') || pv.querySelector('.gal');
+    if (!stage) return;
     var row = document.createElement('div');
     row.className = 'dsc-col';
-    anchor.insertAdjacentElement('afterend', row);
+    stage.appendChild(row);
     row.appendChild(h3);
     row.appendChild(sw);
     splitName(h3);
@@ -3848,10 +4063,8 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     return im ? im.getAttribute('src') : null;
   }
   function arrow(dir) {
-    var s = stageEl(); if (!s) return null;
-    var b = s.querySelectorAll('.ar'), want = dir > 0 ? '1' : '-1';
-    for (var i = 0; i < b.length; i++) if (b[i].getAttribute('data-k') === want) return b[i];
-    return null;
+    var t = thumbs()[idx + dir];
+    return t || null;                 /* his thumbnail button: same state change */
   }
   function place(el, x) { if (el) el.style.transform = 'translate3d(' + x + 'px,0,0)'; }
 
@@ -3978,6 +4191,270 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   document.addEventListener('pointermove', move, { passive: true });
   document.addEventListener('pointerup', end, { passive: true });
   document.addEventListener('pointercancel', end, { passive: true });
+})();
+
+/* ============ add to cart: the photo drops into the bag ============
+   One behaviour on the home quick-add, the product cards and the product
+   page. His addCart, his cart, his totals and his routing are untouched:
+   this only replaces the visual flight. */
+(function () {
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var BAG = '<svg viewBox="0 0 120 132" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs>' +
+    '<linearGradient id="dsbBody" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#3A1D21"/><stop offset=".52" stop-color="#261316"/><stop offset="1" stop-color="#180C0E"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="dsbFold" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#FFFFFF" stop-opacity=".10"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity="0"/>' +
+    '</linearGradient>' +
+    '</defs>' +
+    '<ellipse cx="60" cy="126" rx="40" ry="6.5" fill="#171310" opacity=".16"/>' +
+    '<path d="M40 30V24a20 20 0 0 1 40 0v6" fill="none" stroke="#A2383F" stroke-width="7" stroke-linecap="round"/>' +
+    '<rect x="14" y="27" width="92" height="92" rx="11" fill="url(#dsbBody)"/>' +
+    '<rect x="14" y="27" width="92" height="92" rx="11" fill="url(#dsbFold)"/>' +
+    '<path d="M60 27v92" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.4"/>' +
+    '<path d="M22 40h76" stroke="#FFFFFF" stroke-opacity=".06" stroke-width="1.2"/>' +
+    '<text x="60" y="80.7" text-anchor="middle" font-family="Cairo,Inter,sans-serif" font-size="15" font-weight="800" letter-spacing="2.6" fill="#0B0507" fill-opacity=".55">DASOS</text>' +
+    '<text x="60" y="80" text-anchor="middle" font-family="Cairo,Inter,sans-serif" font-size="15" font-weight="800" letter-spacing="2.6" fill="#F3DCD8" fill-opacity=".92">DASOS</text>' +
+    '</svg>';
+
+  function srcOf(t) {
+    var card = t.closest && t.closest('.card');
+    if (card) return card.querySelector('.ph img');
+    var qs = t.closest && t.closest('#qs');
+    if (qs) { var i = qs.querySelector('img'); if (i) return i; }
+    var st = document.querySelector('#app .pv .stage img');
+    if (st) return st;
+    var any = t.closest && t.closest('.ds-di');
+    if (any) return any.querySelector('img');
+    return null;
+  }
+
+  function run(img) {
+    var bagEl = document.querySelector('header .hct');
+    if (!bagEl) return;
+    var br = bagEl.getBoundingClientRect();
+    var size = 56;
+    var bx = br.left + br.width / 2 - size / 2;
+    var by = br.top + br.height / 2 - size * 0.56;
+
+    var bag = document.createElement('div');
+    bag.className = 'ds-flybag';
+    bag.style.left = bx + 'px';
+    bag.style.top = by + 'px';
+    bag.style.width = size + 'px';
+    bag.style.height = (size * 1.1) + 'px';
+    bag.innerHTML = BAG;
+    document.body.appendChild(bag);
+
+    var fly = null;
+    if (img) {
+      var r = img.getBoundingClientRect();
+      if (r.width > 8 && r.height > 8) {
+        fly = document.createElement('img');
+        fly.className = 'ds-flyimg';
+        fly.src = img.currentSrc || img.src;
+        fly.style.left = r.left + 'px';
+        fly.style.top = r.top + 'px';
+        fly.style.width = r.width + 'px';
+        fly.style.height = r.height + 'px';
+        document.body.appendChild(fly);
+        requestAnimationFrame(function () {
+          fly.style.transition = 'left .44s cubic-bezier(.34,.02,.24,1),top .44s cubic-bezier(.34,.02,.24,1),' +
+            'width .44s cubic-bezier(.34,.02,.24,1),height .44s cubic-bezier(.34,.02,.24,1),' +
+            'transform .44s cubic-bezier(.34,.02,.24,1),opacity .2s linear .26s,border-radius .44s';
+          var w = 20;
+          fly.style.left = (bx + size / 2 - w / 2) + 'px';
+          fly.style.top = (by + size * 0.52) + 'px';
+          fly.style.width = w + 'px';
+          fly.style.height = w + 'px';
+          fly.style.transform = 'rotate(-9deg)';
+          fly.style.borderRadius = '6px';
+          fly.style.opacity = '0';
+        });
+      }
+    }
+
+    setTimeout(function () { bag.classList.add('ds-dip'); }, 250);
+    setTimeout(function () {
+      var bd = document.getElementById('bdg');
+      if (bd) { bd.classList.remove('ds-pop'); void bd.offsetWidth; bd.classList.add('ds-pop'); }
+    }, 380);
+    setTimeout(function () { if (fly && fly.parentNode) fly.remove(); }, 470);
+    setTimeout(function () { if (bag.parentNode) bag.remove(); }, 760);
+  }
+
+  function popBadge() {
+    var bd = document.getElementById('bdg');
+    if (!bd) return;
+    bd.classList.remove('ds-pop'); void bd.offsetWidth; bd.classList.add('ds-pop');
+  }
+  var pendingImg = null;
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var hit = t.closest && t.closest('[data-act="add"],[data-act="dadd"],.qa,#qs .btn.full');
+    if (!hit) return;
+    if (hit.classList.contains('qa')) {
+      /* the quick-add opens his sheet (it carries no photo): remember the card's
+         photo so the add inside the sheet still has something to fly */
+      pendingImg = srcOf(t);
+      return;
+    }
+    if (RM) return;
+    if (hit.closest('#qs')) pendingImg = null;
+    /* his own #bga bag animation is the single bag now (repainted in the red
+       family): no second bag, no duplicate photo flight. Only the count badge
+       answers here. */
+    queueMicrotask(function () {
+      document.querySelectorAll('body > img[style*="z-index:70"]').forEach(function (el) { el.remove(); });
+    });
+    popBadge();
+  }, true);
+})();
+
+/* his #bga bag (dzx.js) is a navy body with a burnt-orange handle. Replace the
+   two layers it draws with the same 220x200 boxes in the store's red family:
+   red handle, wine body with fold shading, printed wordmark, contact shadow.
+   The photo layer between them, his timing and his confirmation stay his. */
+(function () {
+  var BACK = '<svg class="bk" width="220" height="200" viewBox="0 0 220 200">' +
+    '<path d="M76 86V82a34 21 0 0 1 68 0v4" fill="none" stroke="#A2383F" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M56 84q54 -12 108 0v6H56z" fill="#2A1416"/>' +
+    '</svg>';
+  var FRONT = '<svg class="fr" width="220" height="200" viewBox="0 0 220 200">' +
+    '<defs>' +
+    '<linearGradient id="dsbgaBody" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#402025"/><stop offset=".5" stop-color="#261316"/><stop offset="1" stop-color="#170B0D"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="dsbgaFold" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#FFFFFF" stop-opacity=".15"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/>' +
+    '</linearGradient>' +
+    '</defs>' +
+    '<ellipse cx="110" cy="193" rx="50" ry="5" fill="#171310" opacity=".20"/>' +
+    '<path d="M56 90h108l-6 92a12 12 0 0 1-12 11H74a12 12 0 0 1-12-11z" fill="url(#dsbgaBody)"/>' +
+    '<path d="M56 90h108l-6 92a12 12 0 0 1-12 11H74a12 12 0 0 1-12-11z" fill="url(#dsbgaFold)"/>' +
+    '<ellipse cx="110" cy="90" rx="54" ry="7" fill="#150A0C"/>' +
+    '<path d="M56 90q54 9 108 0" fill="none" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="1.6"/>' +
+    '<path d="M72 96v88" stroke="#FFFFFF" stroke-opacity=".05" stroke-width="1.3"/>' +
+    '<path d="M110 96v96" stroke="#000000" stroke-opacity=".16" stroke-width="1.3"/>' +
+    '<path d="M148 96v88" stroke="#FFFFFF" stroke-opacity=".05" stroke-width="1.3"/>' +
+    '<text x="110" y="158" text-anchor="middle" font-family="Cairo,Inter,sans-serif" font-size="17" font-weight="800" letter-spacing="3" fill="#0B0507" fill-opacity=".55">DASOS</text>' +
+    '<text x="110" y="157" text-anchor="middle" font-family="Cairo,Inter,sans-serif" font-size="17" font-weight="800" letter-spacing="3" fill="#F3DCD8" fill-opacity=".95">DASOS</text>' +
+    '</svg>';
+
+  function paint() {
+    var host = document.getElementById('bga');
+    if (!host || host.getAttribute('data-ds-painted')) return;
+    host.setAttribute('data-ds-painted', '1');
+    var bk = host.querySelector('svg.bk'), fr = host.querySelector('svg.fr');
+    if (bk) { var d1 = document.createElement('div'); d1.innerHTML = BACK; bk.parentNode.replaceChild(d1.firstChild, bk); }
+    if (fr) { var d2 = document.createElement('div'); d2.innerHTML = FRONT; fr.parentNode.replaceChild(d2.firstChild, fr); }
+  }
+  new MutationObserver(paint).observe(document.documentElement, { childList: true, subtree: true });
+  paint();
+})();
+
+/* ============ notify me (sold-out pieces) ============
+   Preview build only: his own notify flow writes to Firestore, so on the
+   preview this replaces the inline form with a styled bell and a three-field
+   sheet and keeps the requests in the page's own storage. Nothing here
+   touches his collections; wiring to Firestore waits for his approval. */
+(function () {
+  var KEY = 'ds_notify';
+  function read() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function phoneOK(v) { return /^01\d{9}$/.test(v); }
+  function mailOK(v) { return /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v); }
+
+  var BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+
+  function sheet(pid, name) {
+    var el = document.createElement('div');
+    el.className = 'dsn';
+    el.innerHTML =
+      '<div class="dsn-bg" data-dsn-close></div>' +
+      '<div class="dsn-sheet" role="dialog" aria-modal="true">' +
+        '<button type="button" class="dsn-x" data-dsn-close aria-label="إغلاق">✕</button>' +
+        '<h3>هنبلغك أول ما يتوفر</h3>' +
+        '<p class="dsn-sub">' + (name || 'القطعة') + '</p>' +
+        '<label>الاسم<input class="dsn-i" id="dsn-n" type="text" autocomplete="name"></label>' +
+        '<label>الإيميل<input class="dsn-i" id="dsn-e" type="email" dir="ltr" autocomplete="email"></label>' +
+        '<label>رقم التليفون<input class="dsn-i" id="dsn-p" type="tel" dir="ltr" inputmode="numeric" placeholder="01xxxxxxxxx"></label>' +
+        '<p class="dsn-err" id="dsn-err"></p>' +
+        '<button type="button" class="dsn-send" id="dsn-send">أكد الطلب</button>' +
+      '</div>';
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('on'); });
+    return el;
+  }
+
+  function close(el) { if (!el) return; el.classList.remove('on'); setTimeout(function () { el.remove(); }, 260); }
+
+  function submit(el, pid, name) {
+    var n = el.querySelector('#dsn-n'), e = el.querySelector('#dsn-e'), p = el.querySelector('#dsn-p'), err = el.querySelector('#dsn-err');
+    var name2 = (n.value || '').trim(), mail = (e.value || '').trim(), ph = (p.value || '').replace(/\D/g, '');
+    if (name2.length < 2) { err.textContent = 'اكتب اسمك'; n.focus(); return; }
+    if (!mailOK(mail)) { err.textContent = 'اكتب إيميل صح'; e.focus(); return; }
+    if (!phoneOK(ph)) { err.textContent = 'اكتب رقم موبايل صحيح (11 رقم)'; p.focus(); return; }
+    var all = read(), list = all[pid] || [];
+    if (list.some(function (r) { return r.p === ph; })) {
+      el.querySelector('.dsn-sheet').innerHTML =
+        '<div class="dsn-done"><div class="dsn-tick">✓</div><h3>الطلب موجود بالفعل</h3><p>سجلنا رقمك قبل كده، وهنكلمك أول ما القطعة ترجع.</p></div>';
+      return;
+    }
+    list.push({ n: name2, e: mail, p: ph, at: Date.now(), c: 0 });
+    all[pid] = list; write(all);
+    el.querySelector('.dsn-sheet').innerHTML =
+      '<div class="dsn-done"><div class="dsn-tick">✓</div><h3>تم ✓</h3><p>هنكلمك أول ما القطعة ترجع.</p></div>';
+    var bell = document.querySelector('#app .ntf[data-dsn] .dsn-bell');
+    if (bell) { bell.classList.add('on'); bell.querySelector('.dsn-t').textContent = 'تم التسجيل ✓'; }
+  }
+
+  function decorate() {
+    document.querySelectorAll('#app .ntf').forEach(function (box) {
+      if (box.getAttribute('data-dsn')) return;
+      box.setAttribute('data-dsn', '1');
+      var old = box.querySelector('[data-act="ntf"]');
+      var pid = (old && old.getAttribute('data-id')) || (location.hash || '').slice(1);
+      var p = (function () { try { return byId[pid] || {}; } catch (e) { return {}; } })();
+      box.innerHTML = '<button type="button" class="dsn-bell"><span class="dsn-ic">' + BELL + '</span><span class="dsn-t">نبهني لما يتوفر</span></button>';
+      box.querySelector('.dsn-bell').addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        var el = sheet(pid, p.name);
+        el.addEventListener('click', function (e2) {
+          if (e2.target.hasAttribute('data-dsn-close')) close(el);
+          else if (e2.target.id === 'dsn-send') submit(el, pid, p.name);
+        }, true);
+        setTimeout(function () { var f = el.querySelector('#dsn-n'); if (f) f.focus({ preventScroll: true }); }, 120);
+      }, true);
+    });
+  }
+  new MutationObserver(decorate).observe(document.documentElement, { childList: true, subtree: true });
+  decorate();
+})();
+
+/* ============ reviews: solid stars, and a one-word quote leads ============ */
+(function () {
+  var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.6 6.1 20.8l1.2-6.6L2.4 9.6l6.7-.9z"/></svg>';
+  function paint() {
+    document.querySelectorAll('#app .rvw .rv-c').forEach(function (card) {
+      var s = card.querySelector('.rv-s');
+      if (s && !s.getAttribute('data-ds-stars')) {
+        var n = (s.textContent.match(/★/g) || []).length || 5;
+        s.setAttribute('data-ds-stars', '1');
+        var html = '';
+        for (var i = 0; i < 5; i++) html += '<i class="' + (i < n ? 'on' : '') + '">' + STAR + '</i>';
+        s.innerHTML = html;
+      }
+      var q = card.querySelector('blockquote');
+      if (q && !q.getAttribute('data-ds-q')) {
+        q.setAttribute('data-ds-q', '1');
+        if ((q.textContent || '').trim().length <= 12) q.classList.add('ds-lead');
+      }
+    });
+  }
+  new MutationObserver(paint).observe(document.documentElement, { childList: true, subtree: true });
+  paint();
 })();
 
 </script>
