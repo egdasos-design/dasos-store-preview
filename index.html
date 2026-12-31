@@ -1892,6 +1892,55 @@ html.ds-admin .box.ord p .dsi-w{display:none!important}
 html.ds-admin .box.ord>div>div>div{height:auto!important;min-height:0!important;justify-content:flex-start!important;gap:3px!important}
 html.ds-admin .box.ord>div>div>a{margin-top:0!important}
 
+/* ============ colour system (admin only) ============
+   One palette, one meaning per colour:
+   olive = done / count, green = delivered, blue = new / live,
+   amber = waiting, terracotta = money / moving, red = cancelled. */
+html.ds-admin{
+  --pos:#3f6b45; --pos-bg:#e9f0e6;
+  --info:#33556e; --info-bg:#e8eff4;
+  --warn:#8a6a2f; --warn-bg:#f7efdc;
+  --hot:#9c5433;  --hot-bg:#f7e9e1;
+  --neg:#8a2b2b;  --neg-bg:#fbeceb;
+}
+/* KPI tiles: one accent each, number carries it */
+html.ds-admin #dh .mt>button{border-top:2px solid var(--line)!important}
+html.ds-admin #dh .mt>button:nth-child(1){border-top-color:var(--info)!important}
+html.ds-admin #dh .mt>button:nth-child(1) b{color:var(--info)!important}
+html.ds-admin #dh .mt>button:nth-child(2){border-top-color:var(--hot)!important}
+html.ds-admin #dh .mt>button:nth-child(2) b{color:var(--hot)!important}
+html.ds-admin #dh .mt>button:nth-child(3){border-top-color:var(--pos)!important}
+html.ds-admin #dh .mt>button:nth-child(3) b{color:var(--pos)!important}
+html.ds-admin #dh .mt>button:nth-child(4){border-top-color:var(--warn)!important}
+html.ds-admin #dh .mt>button:nth-child(4) b{color:var(--warn)!important}
+html.ds-admin #dh .mt>button.on{background:#fdfbf7!important}
+/* attention counts */
+html.ds-admin #dh .sheet .cards>* b{color:var(--hot)!important}
+/* orders KPI row */
+html.ds-admin .stats .box{border-top:2px solid var(--line)!important}
+html.ds-admin .stats .box:nth-child(1){border-top-color:var(--pos)!important}
+html.ds-admin .stats .box:nth-child(1) b{color:var(--pos)!important}
+html.ds-admin .stats .box:nth-child(2){border-top-color:var(--hot)!important}
+html.ds-admin .stats .box:nth-child(2) b{color:var(--hot)!important}
+/* money figures */
+html.ds-admin .box.ord .ds-oft b{color:var(--hot)!important}
+/* status pills, by his own status value */
+html.ds-admin .box.ord select{border-color:transparent!important;font-weight:650!important}
+html.ds-admin .box.ord[data-dst="new"] select{background-color:var(--info-bg)!important;color:var(--info)!important}
+html.ds-admin .box.ord[data-dst="conf"] select{background-color:var(--warn-bg)!important;color:var(--warn)!important}
+html.ds-admin .box.ord[data-dst="prep"] select{background-color:var(--warn-bg)!important;color:var(--warn)!important}
+html.ds-admin .box.ord[data-dst="rdy"] select{background-color:var(--hot-bg)!important;color:var(--hot)!important}
+html.ds-admin .box.ord[data-dst="ship"] select{background-color:var(--hot-bg)!important;color:var(--hot)!important}
+html.ds-admin .box.ord[data-dst="done"] select{background-color:var(--pos-bg)!important;color:var(--pos)!important}
+html.ds-admin .box.ord[data-dst="x"] select{background-color:var(--neg-bg)!important;color:var(--neg)!important}
+html.ds-admin .box.ord[data-dst="x"] .ds-oft b{color:var(--ink3)!important;text-decoration:line-through}
+/* chart: olive line, sand baseline */
+html.ds-admin #dh>svg path[stroke="#1fb0ff"],html.ds-admin #dh>svg path[stroke="#6a8ca0"]{stroke:#b08a4a!important}
+html.ds-admin #dh .pills>* .dsi{color:var(--info)}
+html.ds-admin #dh>svg path[stroke="#1fb0ff"]{stroke:#4c5442!important}
+html.ds-admin #dh>svg path[stroke="#6a8ca0"]{stroke:#c0a373!important}
+html.ds-admin #dh>svg text{fill:#8f887c!important}
+
 </style>
 </head><body>
 <div id="annb" class="annb" hidden></div>
@@ -3297,6 +3346,12 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
       for (var j = 0; j < c.children.length; j++) if (c.children[j].classList && c.children[j].classList.contains('kv')) kvs.push(c.children[j]);
       if (!kvs.length) continue;
       kvs[0].classList.add('ds-ohd');
+      var sel = kvs[0].querySelector('select');
+      if (sel) {
+        var setSt = function () { c.setAttribute('data-dst', sel.value || ''); };
+        setSt();
+        if (!sel.__dsSt) { sel.__dsSt = 1; sel.addEventListener('change', setSt); }
+      }
       if (kvs.length > 1) kvs[kvs.length - 1].classList.add('ds-oft');
       for (var q = 1; q < kvs.length - 1; q++) {
         if (/×/.test(kvs[q].textContent || '')) kvs[q].classList.add('ds-oi');
