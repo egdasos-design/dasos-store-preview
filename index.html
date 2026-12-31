@@ -1966,39 +1966,10 @@ html body .dsn-tick{
 
 /* sold out: nothing to buy */
 html #app .pv:has(.ntf) [data-act="add"]{display:none!important}
-/* admin: notify requests list */
-#dsn-adm .dsn-adm-p{border:1px solid rgba(124,43,51,.14);border-radius:14px;padding:12px;margin:10px 0;background:#FFFDFC}
-#dsn-adm .dsn-adm-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
-#dsn-adm .dsn-adm-h b{font:800 14px/1.4 Cairo,sans-serif;color:#171310}
-#dsn-adm .dsn-adm-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(124,43,51,.10)}
-#dsn-adm .dsn-adm-row.done{opacity:.62}
-#dsn-adm .dsn-adm-main{display:flex;flex-direction:column;gap:2px;min-width:0}
-#dsn-adm .dsn-adm-main b{font:800 13.5px/1.4 Cairo,sans-serif;color:#171310}
-#dsn-adm .dsn-adm-mail{font:500 12px/1.4 Cairo,sans-serif;color:#6E5F60;overflow:hidden;text-overflow:ellipsis}
-#dsn-adm .dsn-adm-date{font:500 11.5px/1.4 Cairo,sans-serif;color:#8A7A7C}
-#dsn-adm .dsn-adm-act{display:flex;gap:6px;flex:0 0 auto}
-#dsn-adm .dsn-cp,#dsn-adm .dsn-ct{
-  border:1px solid rgba(124,43,51,.28);background:#FFFFFF;color:#7C2B33;
-  border-radius:10px;padding:7px 10px;font:700 11.5px/1 Cairo,sans-serif;cursor:pointer;white-space:nowrap;
-}
-#dsn-adm .dsn-ct{background:#7C2B33;color:#FFFFFF;border-color:#7C2B33}
-#dsn-adm .dsn-adm-row.done .dsn-ct{background:#FFFFFF;color:#7C2B33}
-
 /* sold out: no quantity stepper, nothing to buy */
 html #app .pv:has(.ntf) .qb{display:none!important}
 html #app .pv:has(.ntf) :has(+ .qb){display:none!important}
 html #app .pv:has(.ntf) .qty{display:none!important}
-/* phone leads the row in the admin list */
-#dsn-adm .dsn-adm-phone{
-  font:800 15px/1.4 Cairo,sans-serif;color:#7C2B33;text-decoration:none;
-  letter-spacing:.02em;direction:ltr;display:inline-block;margin:1px 0 2px;
-}
-#dsn-adm .dsn-adm-phone:active{opacity:.7}
-#dsn-adm .dsn-adm-mail{font:500 12.5px/1.4 Cairo,sans-serif;color:#6E5F60;overflow:hidden;text-overflow:ellipsis}
-/* the admin tab icon inherits his nav span size */
-.adr-i .dsn-navic{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center}
-.adr-i .dsn-navic svg{width:17px;height:17px}
-
 /* ============ the contact rows become the reference send button ============
    Matte dark pill, radius 15, white label, thin white outlined plane on the
    leading edge. His markup, hrefs and targets are untouched; only the skin
@@ -2019,457 +1990,6 @@ html .ctc .cti .ds-fs-p,html .ctc .cti .ds-fs-c{grid-area:1/1;width:26px;height:
 html .ctc .cti .ds-fs-p{opacity:1}
 html .ctc .cti .ds-fs-c{opacity:0}
 html .ctc .cti .ds-fs-t{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;color:#FAFAFA;opacity:0;transform-origin:50% 50%}
-
-</style>
-<style id="ds-admin">
-/* ============================================================
-   DASOS back office — layout system.
-   One scale (4/8/12/16/24/32), one card, one radius, one row.
-   Scoped to html.ds-admin. Look and layout only: no data, no
-   auth, no routing, no status values, no Firebase.
-   ============================================================ */
-html.ds-admin{
-  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
-  --pad:var(--s4); --r:14px; --r-sm:10px; --row:52px;
-  --top:56px; --side:248px;
-  --bg:#f4f2ee; --surface:#fff; --line:#e7e3db; --line2:#d9d4c9;
-  --ink:#1c1a17; --ink2:#6f6a60; --ink3:#9c968b;
-  --accent:#4c5442; --hover:#f7f5f1;
-  --font:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Sans Arabic","Helvetica Neue",Arial,sans-serif;
-  background:var(--bg)!important;
-}
-html.ds-admin body{background:var(--bg)!important;color:var(--ink)!important;font-family:var(--font);-webkit-font-smoothing:antialiased}
-html.ds-admin #annb,html.ds-admin header.top,html.ds-admin footer,html.ds-admin #mnb{display:none!important}
-html.ds-admin main#app{max-width:none!important;width:auto!important;margin:0!important;padding:0!important;min-height:100vh;background:var(--bg)!important;overflow:visible!important}
-html.ds-admin main#app::before,html.ds-admin #ds-route-line{display:none!important}
-html.ds-admin *{box-sizing:border-box}
-
-/* ---------- page column: one gap between every block ---------- */
-html.ds-admin #ab{
-  display:flex;flex-direction:column;gap:var(--s3);
-  padding:calc(var(--top) + var(--s4)) var(--s4) calc(88px + env(safe-area-inset-bottom,0px));
-  max-width:1240px;margin:0 auto;width:100%;
-}
-@media(min-width:1024px){
-  html.ds-admin #ab{
-    padding:calc(var(--top) + var(--s5)) var(--s5) var(--s6) var(--s5);
-    padding-inline-start:calc(var(--side) + var(--s5));
-    max-width:none;margin:0;
-  }
-}
-
-/* ---------- top bar ---------- */
-html.ds-admin .adb{
-  display:flex!important;align-items:center;gap:var(--s3);
-  position:fixed;top:0;right:0;left:0;height:var(--top);z-index:70;
-  background:var(--surface);border-bottom:1px solid var(--line);
-  padding:0 var(--s4);margin:0!important;
-}
-@media(min-width:1024px){html.ds-admin .adb{right:var(--side);padding:0 var(--s5)}}
-html.ds-admin .adb>b{font-size:15px;font-weight:650;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
-html.ds-admin .adb .adm{display:none;width:36px;height:36px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--ink);cursor:pointer;align-items:center;justify-content:center}
-html.ds-admin .adb .adm:hover{background:var(--hover)}
-@media(max-width:1023px){html.ds-admin .adb .adm{display:inline-flex}}
-html.ds-admin .adb>a.mu{order:3;margin-inline-start:auto;font-size:13px;color:var(--ink2)!important;text-decoration:none;padding:8px 10px;border-radius:var(--r-sm);white-space:nowrap}
-html.ds-admin .adb>a.mu:hover{background:var(--hover);color:var(--ink)!important}
-html.ds-admin .ds-asrch{order:2;display:flex;align-items:center;gap:var(--s2);flex:1;max-width:440px;height:36px;padding:0 var(--s3);background:var(--bg);border:1px solid transparent;border-radius:var(--r-sm);transition:background .15s,border-color .15s}
-html.ds-admin .ds-asrch:focus-within{background:#fff;border-color:var(--line2)}
-html.ds-admin .ds-asrch svg{flex:0 0 auto;opacity:.5}
-html.ds-admin .ds-asrch input{flex:1;border:0;background:transparent;outline:none;font:inherit;font-size:13.5px;color:var(--ink);min-width:0}
-html.ds-admin .ds-asrch input::placeholder{color:var(--ink3)}
-html.ds-admin .ds-astore{order:4;display:inline-flex;align-items:center;gap:var(--s2);font-size:13px;color:var(--ink2);white-space:nowrap}
-html.ds-admin .ds-astore b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;font-size:11px;font-weight:700}
-@media(max-width:1023px){html.ds-admin .ds-astore{display:none!important}html.ds-admin .ds-asrch{max-width:none}}
-
-/* ---------- sidebar (right in RTL) ---------- */
-html.ds-admin .adr{position:fixed;top:0;right:0;bottom:0;left:auto;width:var(--side);z-index:80;pointer-events:none}
-html.ds-admin .adr-bg{display:none!important}
-html.ds-admin .adr-p{
-  pointer-events:auto;position:static!important;transform:none!important;opacity:1!important;
-  width:auto!important;height:100vh;overflow-y:auto;overscroll-behavior:contain;
-  background:var(--surface)!important;border:0;border-inline-start:1px solid var(--line);
-  box-shadow:none!important;padding:var(--s3) var(--s2) var(--s5);display:block!important;
-}
-html.ds-admin .adr-x{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s2) var(--s3);border-bottom:1px solid var(--line);margin-bottom:var(--s2)}
-html.ds-admin .adr-x b{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
-html.ds-admin .adr-x button{display:none}
-html.ds-admin .adr-i{
-  display:flex;align-items:center;gap:var(--s2);width:100%;min-height:36px;padding:0 var(--s2);margin:1px 0;
-  border:0;border-radius:var(--r-sm);background:transparent;cursor:pointer;text-align:start;
-  font:inherit;font-size:13.5px;font-weight:500;color:var(--ink2);line-height:1.3;
-  transition:background .12s,color .12s;
-}
-html.ds-admin .adr-i>span:first-child{display:inline-flex;align-items:center;justify-content:center;width:20px;flex:0 0 20px;color:var(--ink2)}
-html.ds-admin .adr-i>i{margin-inline-start:auto;font-size:10px;font-style:normal;color:var(--ink3);transition:transform .16s}
-html.ds-admin .adr-i:hover{background:var(--hover);color:var(--ink)}
-html.ds-admin .adr-i.a{background:#efece5;color:var(--ink);font-weight:650}
-html.ds-admin .adr-i.a>span:first-child{color:var(--ink)}
-html.ds-admin .adr-p>div:not(.adr-x):not(.adr-f){margin-top:var(--s1)}
-html.ds-admin .adr-p>div>button:first-child:not(.adr-i){width:100%;display:flex;align-items:center;gap:var(--s2);min-height:36px;padding:0 var(--s2);border:0;background:transparent;border-radius:var(--r-sm);font:inherit;font-size:13.5px;font-weight:500;color:var(--ink2);cursor:pointer;text-align:start}
-html.ds-admin .adr-p>div>button:first-child:not(.adr-i):hover{background:var(--hover);color:var(--ink)}
-html.ds-admin .adr-p>div>button.adr-i{padding-inline-start:calc(var(--s2) + 20px + var(--s2));font-size:13px;font-weight:450}
-html.ds-admin .adr-f{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--line)}
-html.ds-admin .adr-f a,html.ds-admin .adr-f button{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:36px;padding:0 var(--s2);border:0;border-radius:var(--r-sm);background:transparent;font:inherit;font-size:13.5px;color:var(--ink2);text-decoration:none;cursor:pointer}
-html.ds-admin .adr-f a:hover,html.ds-admin .adr-f button:hover{background:var(--hover);color:var(--ink)}
-@media(max-width:1023px){
-  html.ds-admin .adr{pointer-events:auto;width:100%;left:0}
-  html.ds-admin .adr-p{position:fixed!important;top:0;right:0;bottom:0;width:min(288px,86vw);height:100vh;transform:translateX(100%)!important;transition:transform .26s cubic-bezier(.32,.72,0,1);box-shadow:-16px 0 44px -24px rgba(0,0,0,.45)!important;z-index:90}
-  html.ds-admin .adr.on .adr-p{transform:none!important}
-  html.ds-admin .adr-x button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin-inline-start:auto;border:0;border-radius:var(--r-sm);background:var(--hover);color:var(--ink);cursor:pointer}
-  html.ds-admin .adr-bg{display:block!important;position:fixed;inset:0;background:rgba(23,19,15,.38);opacity:0;pointer-events:none;transition:opacity .2s}
-  html.ds-admin .adr.on .adr-bg{opacity:1;pointer-events:auto}
-}
-
-/* ---------- cards ---------- */
-html.ds-admin .box{
-  background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;
-  box-shadow:0 1px 2px rgba(28,26,23,.04)!important;padding:var(--pad)!important;margin:0!important;
-}
-html.ds-admin .h3{font-size:15px;font-weight:650;letter-spacing:-.01em;color:var(--ink);margin:var(--s5) 0 var(--s2)}
-html.ds-admin .mu{color:var(--ink2)!important;font-size:13px}
-html.ds-admin .err{background:#fdf1f0;border:1px solid #f0cdc9;color:#8a2b2b;border-radius:var(--r-sm);padding:var(--s3) var(--s4);font-size:13px;margin:0}
-
-/* ---------- home dashboard (#dh) ---------- */
-html.ds-admin #dh{display:flex!important;flex-direction:column;gap:var(--s3);background:transparent!important}
-html.ds-admin #dh .top{
-  display:flex;align-items:center;gap:var(--s3);
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
-  padding:var(--pad);box-shadow:0 1px 2px rgba(28,26,23,.04);
-}
-html.ds-admin #dh .top .av{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex:0 0 40px}
-html.ds-admin #dh .top b{font-size:15px;font-weight:650;color:var(--ink)}
-html.ds-admin #dh .top button{margin-inline-start:auto}
-/* tiles: 2x2 on phones, 4 across on desktop */
-html.ds-admin #dh .mt{
-  display:grid!important;grid-template-columns:1fr 1fr;gap:var(--s3)!important;
-  background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;
-}
-@media(min-width:1024px){html.ds-admin #dh .mt{grid-template-columns:repeat(4,1fr)}}
-html.ds-admin #dh .mt>button{
-  display:flex!important;flex-direction:column-reverse!important;align-items:flex-start!important;justify-content:flex-end!important;
-  gap:var(--s1)!important;min-height:84px;padding:var(--pad)!important;margin:0!important;
-  background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;
-  box-shadow:0 1px 2px rgba(28,26,23,.04)!important;text-align:start!important;cursor:pointer;
-  transition:border-color .14s,box-shadow .14s,transform .14s;
-}
-html.ds-admin #dh .mt>button:hover{border-color:var(--line2)!important;box-shadow:0 2px 8px -2px rgba(28,26,23,.12)!important;transform:translateY(-1px)}
-html.ds-admin #dh .mt>button small{font-size:12px!important;font-weight:550!important;color:var(--ink2)!important;line-height:1.3}
-html.ds-admin #dh .mt>button b{font-size:21px!important;font-weight:700!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)!important;line-height:1.2}
-html.ds-admin #dh .mt>button.on,html.ds-admin #dh .mt>button.a{border-color:var(--ink)!important;box-shadow:0 0 0 1px var(--ink) inset!important}
-/* chart card */
-html.ds-admin #dh>svg{
-  display:block;width:100%!important;height:180px!important;max-height:180px;
-  background:var(--surface)!important;border:1px solid var(--line);border-radius:var(--r);
-  box-shadow:0 1px 2px rgba(28,26,23,.04);padding:var(--s3) var(--s2);box-sizing:border-box;
-}
-@media(min-width:1024px){html.ds-admin #dh>svg{height:230px!important;max-height:230px;padding:var(--s4) var(--s3)}}
-html.ds-admin #dh>svg text{fill:var(--ink3)!important;font-family:var(--font)!important;font-size:10px}
-/* chips row */
-html.ds-admin #dh .pills{
-  display:flex!important;gap:var(--s2);flex-wrap:wrap;
-  background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;
-}
-html.ds-admin #dh .pills>*{
-  flex:1 1 160px;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
-  min-height:44px;padding:0 var(--s4);background:var(--surface);border:1px solid var(--line);
-  border-radius:var(--r-sm);font:inherit;font-size:13.5px;font-weight:550;color:var(--ink);
-  cursor:pointer;transition:background .14s,border-color .14s;
-}
-html.ds-admin #dh .pills>*:hover{background:var(--hover);border-color:var(--line2)}
-html.ds-admin #dh .pills>* .dsi{width:16px;height:16px;color:var(--ink2)}
-/* greeting sheet */
-html.ds-admin #dh .sheet{
-  background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;
-  padding:var(--pad)!important;box-shadow:0 1px 2px rgba(28,26,23,.04)!important;
-}
-html.ds-admin #dh .sheet h2{font-size:16px!important;font-weight:650!important;color:var(--ink)!important;margin:0 0 var(--s3)!important;letter-spacing:-.01em}
-html.ds-admin #dh .sheet .cards{display:grid!important;grid-template-columns:1fr;gap:var(--s2)!important}
-@media(min-width:640px){html.ds-admin #dh .sheet .cards{grid-template-columns:repeat(3,1fr)}}
-html.ds-admin #dh .sheet .cards>*{
-  display:flex!important;align-items:center;gap:var(--s2);min-height:var(--row);padding:0 var(--s3)!important;
-  background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:var(--r-sm)!important;
-  font:inherit;font-size:13.5px;font-weight:550;color:var(--ink)!important;cursor:pointer;text-align:start;
-}
-html.ds-admin #dh .sheet .cards>*:hover{background:var(--hover)!important;border-color:var(--line2)!important}
-
-/* ---------- KPI row on orders ---------- */
-html.ds-admin .stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)!important;margin:0!important}
-@media(min-width:1024px){html.ds-admin .stats{grid-template-columns:repeat(2,minmax(0,240px))}}
-html.ds-admin .stats .box{
-  display:flex!important;flex-direction:column-reverse!important;gap:var(--s1)!important;
-  min-height:84px;justify-content:flex-end!important;text-align:start!important;
-}
-html.ds-admin .stats .box small{font-size:12px!important;font-weight:550!important;color:var(--ink2)!important;line-height:1.3}
-html.ds-admin .stats .box b{font-size:21px!important;font-weight:700!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)!important}
-
-/* ---------- order cards ---------- */
-html.ds-admin .box.ord{
-  display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2) var(--s3)!important;
-  padding:var(--pad)!important;border-radius:var(--r)!important;
-  transition:border-color .14s,box-shadow .14s;
-}
-html.ds-admin .box.ord:hover{border-color:var(--line2)!important;box-shadow:0 2px 10px -4px rgba(28,26,23,.14)!important}
-html.ds-admin .box.ord>*{grid-column:1 / -1;min-width:0}
-html.ds-admin .box.ord .kv{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:var(--s3)!important;font-size:13px}
-html.ds-admin .box.ord .kv>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.ds-admin .box.ord p{margin:0!important;font-size:13px;line-height:1.7;color:var(--ink2)}
-/* header row: order no + date + status */
-html.ds-admin .box.ord .ds-ohd{
-  padding-bottom:var(--s3)!important;margin-bottom:var(--s1)!important;border-bottom:1px solid var(--line);
-  justify-content:flex-start!important;
-}
-html.ds-admin .box.ord .ds-ohd>b{font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--ink);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
-html.ds-admin .box.ord .ds-odate{font-size:12px;color:var(--ink3);white-space:nowrap}
-html.ds-admin .box.ord .ds-ohd select{margin-inline-start:auto!important}
-/* status pill */
-html.ds-admin .box.ord select{
-  appearance:none;-webkit-appearance:none;
-  border:1px solid var(--line2);background-color:#faf8f4;color:var(--ink);
-  border-radius:999px;font:inherit;font-size:12px;font-weight:600;
-  padding:0 12px;padding-inline-end:26px;height:32px;cursor:pointer;max-width:150px;
-  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236f6a60' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:left 9px center;
-}
-html.ds-admin .box.ord select:hover{background-color:#f2efe9}
-html.ds-admin .box.ord select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-/* footer row: total + delete */
-html.ds-admin .box.ord .ds-oft{
-  padding-top:var(--s3)!important;margin-top:var(--s1)!important;border-top:1px solid var(--line);
-}
-html.ds-admin .box.ord .ds-oft b{font-size:16px!important;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
-html.ds-admin .box.ord .rm{
-  border:1px solid transparent;background:transparent;color:#8a2b2b;font:inherit;font-size:12.5px;font-weight:550;
-  cursor:pointer;padding:0 var(--s2);height:32px;border-radius:var(--r-sm);
-}
-html.ds-admin .box.ord .rm:hover{background:#fdeceb;border-color:#f3d4d1}
-html.ds-admin .box.ord .btn{width:auto!important;align-self:flex-start;margin:0!important;height:36px!important;padding:0 var(--s3)!important;border-radius:var(--r-sm)!important;font-size:13px!important;font-weight:600!important}
-html.ds-admin .box.ord .btn:not(.o){background:var(--ink)!important;color:#fff!important;border:1px solid var(--ink)!important}
-html.ds-admin .box.ord .btn.o{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line2)!important}
-html.ds-admin .box.ord img.tn{width:40px;height:40px;border-radius:var(--r-sm);object-fit:cover;border:1px solid var(--line);flex:0 0 40px}
-html.ds-admin .box.ord img.shot{max-width:160px;border-radius:var(--r-sm);border:1px solid var(--line)}
-
-/* ---------- forms, buttons, tables across the other tabs ---------- */
-html.ds-admin #ab .row,html.ds-admin #ab .fld{margin-bottom:var(--s3)}
-html.ds-admin #ab label{font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:var(--s1);display:block}
-html.ds-admin #ab input:not([type=color]),html.ds-admin #ab select,html.ds-admin #ab textarea{
-  border:1px solid var(--line2);border-radius:var(--r-sm);background:#fff;font:inherit;font-size:13.5px;color:var(--ink);
-  padding:0 var(--s3);height:40px;width:100%;
-}
-html.ds-admin #ab textarea{height:auto;padding:var(--s2) var(--s3);line-height:1.6}
-html.ds-admin #ab input:focus,html.ds-admin #ab select:focus,html.ds-admin #ab textarea:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--line2)}
-html.ds-admin #ab .btn{height:40px;padding:0 var(--s4);border-radius:var(--r-sm);font-size:13.5px;font-weight:600}
-html.ds-admin #ab .btn:not(.o){background:var(--ink);color:#fff;border:1px solid var(--ink)}
-html.ds-admin #ab .btn.o{background:#fff;color:var(--ink);border:1px solid var(--line2)}
-html.ds-admin #ab .chips2{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0}
-html.ds-admin #ab .chips2 .cp{display:inline-flex;align-items:center;gap:var(--s1);min-height:36px;padding:0 var(--s3);border-radius:999px;background:var(--surface);border:1px solid var(--line2);font:inherit;font-size:12.5px;font-weight:550;color:var(--ink);cursor:pointer}
-html.ds-admin #ab .chips2 .cp:hover{background:var(--hover)}
-
-/* ---------- bottom pill nav (phones) ---------- */
-html.ds-admin #nb{
-  z-index:75!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;
-  background:var(--surface)!important;border-top:1px solid var(--line)!important;border-radius:0!important;
-  box-shadow:0 -1px 3px rgba(28,26,23,.05)!important;height:58px!important;padding:0 var(--s1) env(safe-area-inset-bottom,0px)!important;
-}
-html.ds-admin #nb a,html.ds-admin #nb button{color:var(--ink2)!important;border-radius:var(--r-sm)!important}
-html.ds-admin #nb a.on,html.ds-admin #nb a.a,html.ds-admin #nb .on{color:var(--ink)!important;background:#efece5!important}
-@media(min-width:1024px){html.ds-admin #nb{display:none!important}}
-
-/* ---------- icons ---------- */
-html .dsi{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex:0 0 auto}
-html .dsi-w{display:inline-flex;align-items:center;justify-content:center;line-height:0}
-html.ds-admin .adr-i .dsi-w{width:20px;height:18px}
-html.ds-admin .adr-i .dsi-w .dsi{width:16px;height:16px}
-html.ds-admin .adr-p>div>button:first-child:not(.adr-i) .dsi-w{width:20px;height:18px}
-html.ds-admin .adr-f .dsi-w{width:20px;height:18px}
-html.ds-admin .btn .dsi-w{margin-inline-end:var(--s1)}
-html.ds-admin .btn .dsi{width:14px;height:14px;vertical-align:-.2em}
-html.ds-admin .box.ord .kv .dsi-w{width:18px;height:16px}
-
-/* ---------- overrides for his own admin rules ---------- */
-html.ds-admin .adb,html.ds-admin .adb.dzhide{display:flex!important}
-html.ds-admin #dh{margin:0!important;padding:0!important;width:100%!important}
-html.ds-admin #dh .mt{margin:0!important;width:100%!important}
-/* active metric: a quiet sand fill, not an outline */
-html.ds-admin #dh .mt>button.on,html.ds-admin #dh .mt>button.a{
-  background:#efece5!important;border-color:#d9d4c9!important;box-shadow:none!important;
-}
-/* chart in the admin palette */
-html.ds-admin #dh>svg>path{stroke:#4c5442!important;stroke-width:2.2!important}
-html.ds-admin #dh>svg>path[fill]:not([fill="none"]){fill:rgba(76,84,66,.10)!important;stroke:none!important}
-html.ds-admin #dh>svg line{stroke:#eae6de!important}
-html.ds-admin #dh>svg path[stroke-dasharray]{stroke:#e3ded4!important;stroke-dasharray:2 4!important}
-html.ds-admin #dh>svg circle{fill:#4c5442!important}
-
-/* ---------- top bar: title, then a real search field ---------- */
-html.ds-admin .adb>b{flex:0 1 auto!important;font-size:15px!important;font-weight:650!important;max-width:38vw}
-html.ds-admin .adb .ds-asrch{flex:1 1 auto!important;min-width:0;max-width:440px}
-html.ds-admin .adb>a.mu{order:4!important;margin-inline-start:0!important;flex:0 0 auto}
-html.ds-admin .adb .ds-astore{order:3!important}
-@media(max-width:1023px){html.ds-admin .adb>b{max-width:26vw}html.ds-admin .adb .ds-astore{display:none!important}}
-
-/* ---------- metric tiles: sales, orders, conversion, live ---------- */
-html.ds-admin #dh .mt>button:nth-child(1){order:4}
-html.ds-admin #dh .mt>button:nth-child(2){order:1}
-html.ds-admin #dh .mt>button:nth-child(3){order:2}
-html.ds-admin #dh .mt>button:nth-child(4){order:3}
-
-/* ---------- chart: quiet gridlines, olive line ---------- */
-html.ds-admin #dh>svg>path[stroke="#333"]{stroke:#eae6de!important;stroke-width:1!important}
-html.ds-admin #dh>svg>path[stroke="#6a8ca0"]{stroke:#ddd8cd!important;stroke-width:2!important}
-html.ds-admin #dh>svg>path[stroke="#1fb0ff"]{stroke:#4c5442!important;stroke-width:2.6!important}
-html.ds-admin #dh>svg>text{fill:#9c968b!important;font-size:10px!important}
-
-/* ---------- greeting rows ---------- */
-html.ds-admin #dh .sheet .cards>*{min-height:52px!important;padding:0 var(--s3)!important}
-
-/* ---------- bottom bar: one flat white bar, no floating pill ---------- */
-html.ds-admin #nb{
-  display:flex!important;align-items:center;justify-content:space-between;gap:2px;
-  background:var(--surface)!important;border-top:1px solid var(--line)!important;border-radius:0!important;
-  box-shadow:0 -1px 3px rgba(28,26,23,.05)!important;height:58px!important;padding:0 var(--s1) env(safe-area-inset-bottom,0px)!important;
-}
-html.ds-admin #nb .pill{
-  display:flex!important;flex:1 1 auto;align-items:center;justify-content:space-around;gap:0;
-  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
-  padding:0!important;margin:0!important;height:100%;
-}
-html.ds-admin #nb>button,html.ds-admin #nb .pill>button,html.ds-admin #nb a{
-  flex:1 1 0;min-width:44px;height:46px;display:flex!important;align-items:center;justify-content:center;
-  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:12px!important;
-  color:var(--ink2)!important;padding:0!important;margin:0 2px!important;
-}
-html.ds-admin #nb button.on,html.ds-admin #nb .pill>button.on,html.ds-admin #nb a.on{background:#efece5!important;color:var(--ink)!important}
-html.ds-admin #nb svg{width:22px!important;height:22px!important;stroke-width:1.8}
-@media(min-width:1024px){html.ds-admin #nb{display:none!important;visibility:hidden!important}}
-
-/* ---------- phone polish ---------- */
-html.ds-admin .adb>b{flex:0 0 auto!important;max-width:none!important;white-space:nowrap}
-html.ds-admin .adb .ds-asrch{flex:1 1 auto!important;min-width:96px;max-width:none}
-html.ds-admin .adb>a.mu{font-size:12.5px!important}
-/* tiles: explicit placement so the reading order never drifts */
-html.ds-admin #dh .mt>button{grid-area:auto}
-html.ds-admin #dh .mt>button:nth-child(2){grid-column:1;grid-row:1}
-html.ds-admin #dh .mt>button:nth-child(3){grid-column:2;grid-row:1}
-html.ds-admin #dh .mt>button:nth-child(4){grid-column:1;grid-row:2}
-html.ds-admin #dh .mt>button:nth-child(1){grid-column:2;grid-row:2}
-@media(min-width:1024px){
-  html.ds-admin #dh .mt>button{grid-row:1!important}
-  html.ds-admin #dh .mt>button:nth-child(2){grid-column:1!important}
-  html.ds-admin #dh .mt>button:nth-child(3){grid-column:2!important}
-  html.ds-admin #dh .mt>button:nth-child(4){grid-column:3!important}
-  html.ds-admin #dh .mt>button:nth-child(1){grid-column:4!important}
-}
-html.ds-admin #dh .sheet .cards>*{height:56px!important;min-height:56px!important}
-/* order cards: one line per fact, no duplicated item summaries */
-html.ds-admin .box.ord .kv{margin:0!important;padding:0!important;min-height:0!important}
-html.ds-admin .box.ord .ds-oi{display:none!important}
-html.ds-admin .box.ord .ds-odate{font-size:11.5px!important;color:var(--ink3)!important;font-weight:500;direction:rtl;unicode-bidi:plaintext;white-space:nowrap}
-html.ds-admin .box.ord .ds-ohd{gap:var(--s2)!important}
-html.ds-admin .box.ord .btn{
-  display:inline-flex!important;justify-self:start!important;align-self:start!important;
-  width:auto!important;max-width:100%;height:36px!important;padding:0 var(--s3)!important;
-  border-radius:var(--r-sm)!important;font-size:12.5px!important;font-weight:600!important;margin:var(--s1) 0 0!important;
-}
-html.ds-admin .box.ord div img{width:56px!important;height:56px!important;border-radius:var(--r-sm)!important;object-fit:cover;border:1px solid var(--line)}
-html.ds-admin .box.ord>div{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
-html.ds-admin .box.ord>div>div{min-width:0;display:flex;flex-direction:column;gap:2px}
-html.ds-admin .box.ord>div b{font-size:13.5px;font-weight:600;color:var(--ink)}
-html.ds-admin .box.ord>div span{font-size:12.5px;color:var(--ink2)}
-
-/* ---------- order card: reading order and item block ---------- */
-html.ds-admin .box.ord>.ds-ohd{order:1}
-html.ds-admin .box.ord>p{order:2}
-html.ds-admin .box.ord>a.btn{order:3}
-html.ds-admin .box.ord>div{order:4}
-html.ds-admin .box.ord>.ds-oft{order:5}
-html.ds-admin .box.ord>div{
-  display:flex!important;flex-direction:row!important;align-items:center!important;
-  justify-content:flex-start!important;flex-wrap:nowrap!important;gap:var(--s3)!important;text-align:start!important;
-  padding-top:var(--s2)!important;margin-top:var(--s1)!important;border-top:1px solid var(--line)!important;
-}
-html.ds-admin .box.ord>div img{flex:0 0 56px!important}
-html.ds-admin .box.ord>div>div{display:flex!important;flex-direction:row!important;align-items:center!important;gap:var(--s3)!important;text-align:start!important}
-html.ds-admin .box.ord>div>div>div{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important;text-align:start!important}
-html.ds-admin .box.ord>div>div>div>b{font-size:13px;font-weight:600;color:var(--ink);line-height:1.4}
-html.ds-admin .box.ord>div>div>div>span{font-size:12px;color:var(--ink2)}
-html.ds-admin .box.ord>.ds-oft{border-top:1px solid var(--line)!important;padding-top:var(--s3)!important}
-
-/* ============ desktop composition ============ */
-@media(min-width:1024px){
-  /* home: chart beside the attention sheet */
-  html.ds-admin #dh{
-    display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
-    gap:var(--s4)!important;align-items:start;
-  }
-  html.ds-admin #dh>.top{grid-column:1/-1}
-  html.ds-admin #dh>.mt{grid-column:1/-1}
-  html.ds-admin #dh>svg{grid-column:1;grid-row:3;height:330px!important;max-height:330px!important}
-  html.ds-admin #dh>.sheet{grid-column:2;grid-row:3}
-  html.ds-admin #dh>.pills{grid-column:1/-1;grid-row:4}
-  html.ds-admin #dh .sheet .cards{grid-template-columns:1fr!important}
-
-  /* orders: two cards per row, stats on their own line */
-  html.ds-admin #ab:has(>.stats){
-    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:var(--s4)!important;align-items:start;
-  }
-  html.ds-admin #ab:has(>.stats)>.stats{grid-column:1/-1}
-  html.ds-admin #ab:has(>.stats)>.box.ord{align-self:start}
-}
-html.ds-admin .box.ord>div>div{align-items:flex-start!important}
-html.ds-admin .box.ord>div>div>a{margin-top:2px}
-html.ds-admin .box.ord p .dsi-w{display:none!important}
-html.ds-admin .box.ord>div>div>div{height:auto!important;min-height:0!important;justify-content:flex-start!important;gap:3px!important}
-html.ds-admin .box.ord>div>div>a{margin-top:0!important}
-
-/* ============ colour system (admin only) ============
-   One palette, one meaning per colour:
-   olive = done / count, green = delivered, blue = new / live,
-   amber = waiting, terracotta = money / moving, red = cancelled. */
-html.ds-admin{
-  --pos:#3f6b45; --pos-bg:#e9f0e6;
-  --info:#33556e; --info-bg:#e8eff4;
-  --warn:#8a6a2f; --warn-bg:#f7efdc;
-  --hot:#9c5433;  --hot-bg:#f7e9e1;
-  --neg:#8a2b2b;  --neg-bg:#fbeceb;
-}
-/* KPI tiles: one accent each, number carries it */
-html.ds-admin #dh .mt>button{border-top:2px solid var(--line)!important}
-html.ds-admin #dh .mt>button:nth-child(1){border-top-color:var(--info)!important}
-html.ds-admin #dh .mt>button:nth-child(1) b{color:var(--info)!important}
-html.ds-admin #dh .mt>button:nth-child(2){border-top-color:var(--hot)!important}
-html.ds-admin #dh .mt>button:nth-child(2) b{color:var(--hot)!important}
-html.ds-admin #dh .mt>button:nth-child(3){border-top-color:var(--pos)!important}
-html.ds-admin #dh .mt>button:nth-child(3) b{color:var(--pos)!important}
-html.ds-admin #dh .mt>button:nth-child(4){border-top-color:var(--warn)!important}
-html.ds-admin #dh .mt>button:nth-child(4) b{color:var(--warn)!important}
-html.ds-admin #dh .mt>button.on{background:#fdfbf7!important}
-/* attention counts */
-html.ds-admin #dh .sheet .cards>* b{color:var(--hot)!important}
-/* orders KPI row */
-html.ds-admin .stats .box{border-top:2px solid var(--line)!important}
-html.ds-admin .stats .box:nth-child(1){border-top-color:var(--pos)!important}
-html.ds-admin .stats .box:nth-child(1) b{color:var(--pos)!important}
-html.ds-admin .stats .box:nth-child(2){border-top-color:var(--hot)!important}
-html.ds-admin .stats .box:nth-child(2) b{color:var(--hot)!important}
-/* money figures */
-html.ds-admin .box.ord .ds-oft b{color:var(--hot)!important}
-/* status pills, by his own status value */
-html.ds-admin .box.ord select{border-color:transparent!important;font-weight:650!important}
-html.ds-admin .box.ord[data-dst="new"] select{background-color:var(--info-bg)!important;color:var(--info)!important}
-html.ds-admin .box.ord[data-dst="conf"] select{background-color:var(--warn-bg)!important;color:var(--warn)!important}
-html.ds-admin .box.ord[data-dst="prep"] select{background-color:var(--warn-bg)!important;color:var(--warn)!important}
-html.ds-admin .box.ord[data-dst="rdy"] select{background-color:var(--hot-bg)!important;color:var(--hot)!important}
-html.ds-admin .box.ord[data-dst="ship"] select{background-color:var(--hot-bg)!important;color:var(--hot)!important}
-html.ds-admin .box.ord[data-dst="done"] select{background-color:var(--pos-bg)!important;color:var(--pos)!important}
-html.ds-admin .box.ord[data-dst="x"] select{background-color:var(--neg-bg)!important;color:var(--neg)!important}
-html.ds-admin .box.ord[data-dst="x"] .ds-oft b{color:var(--ink3)!important;text-decoration:line-through}
-/* chart: olive line, sand baseline */
-html.ds-admin #dh>svg path[stroke="#1fb0ff"],html.ds-admin #dh>svg path[stroke="#6a8ca0"]{stroke:#b08a4a!important}
-html.ds-admin #dh .pills>* .dsi{color:var(--info)}
-html.ds-admin #dh>svg path[stroke="#1fb0ff"]{stroke:#4c5442!important}
-html.ds-admin #dh>svg path[stroke="#6a8ca0"]{stroke:#c0a373!important}
-html.ds-admin #dh>svg text{fill:#8f887c!important}
 
 </style>
 </head><body>
@@ -3423,7 +2943,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   line.id = 'ds-route-line';
   document.body.appendChild(line);
   function pageIn() {
-    if (RM) return;
+    if (RM || /^#admin/.test(location.hash)) return;
     try {
       app.classList.remove('ds-page');
       void app.offsetWidth;
@@ -3658,7 +3178,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
       if (el) window.DSICONS.apply(el);
     });
     var app = document.getElementById('app');
-    if (app && !document.documentElement.classList.contains('ds-admin')) window.DSICONS.apply(app);
+    if (app && !/^#admin/.test(location.hash)) window.DSICONS.apply(app);
   }
   iconPass(); tidyBar();
   /* icons must survive his app re-rendering the bar or a view from live config:
@@ -4568,220 +4088,8 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   paint();
 })();
 
-/* ============ notify requests: admin list (preview storage) ============ */
-(function () {
-  function read() { try { return JSON.parse(localStorage.getItem('ds_notify') || '{}'); } catch (e) { return {}; } }
-  function write(o) { try { localStorage.setItem('ds_notify', JSON.stringify(o)); } catch (e) {} }
-  function cnt(n) {
-    if (n === 1) return 'طلب واحد';
-    if (n === 2) return 'طلبان';
-    if (n >= 3 && n <= 10) return n + ' طلبات';
-    return n + ' طلب';
-  }
-  function when(ts) {
-    try {
-      var d = new Date(ts), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-      return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' · ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
-    } catch (e) { return ''; }
-  }
-
-  function render(box) {
-    var all = read(), ids = Object.keys(all).filter(function (k) { return (all[k] || []).length; });
-    var total = ids.reduce(function (a, k) { return a + all[k].length; }, 0);
-    var head = '<h3 class="h3">طلبات الإشعار (' + total + ')</h3>';
-    if (!total) { box.innerHTML = head + '<p class="mu">مفيش طلبات لسه. لما قطعة تخلص، العميل يسيب اسمه وإيميله ورقمه هنا.</p>'; return; }
-    box.innerHTML = head + ids.map(function (pid) {
-      var p = {}; try { p = byId[pid] || {}; } catch (e) {}
-      var rows = all[pid].map(function (r, i) {
-        return '<div class="dsn-adm-row' + (r.c ? ' done' : '') + '" data-p="' + pid + '" data-i="' + i + '">' +
-          '<div class="dsn-adm-main"><b>' + (r.n || '—') + '</b>' +
-          '<a class="dsn-adm-phone" dir="ltr" href="tel:' + (r.p || '') + '">' + (r.p || '') + '</a>' +
-          '<span class="dsn-adm-mail" dir="ltr">' + (r.e || '') + '</span>' +
-          '<span class="dsn-adm-date">' + when(r.at) + '</span></div>' +
-          '<div class="dsn-adm-act">' +
-            '<button type="button" class="dsn-cp" data-cp="' + (r.p || '') + '">نسخ الرقم</button>' +
-            '<button type="button" class="dsn-ct" data-ct="1">' + (r.c ? 'تم التواصل ✓' : 'علّمه متواصل') + '</button>' +
-          '</div></div>';
-      }).join('');
-      return '<div class="dsn-adm-p"><div class="dsn-adm-h"><b dir="ltr">' + ((p.name) || pid) + '</b><span class="mu">' + cnt(all[pid].length) + '</span></div>' + rows + '</div>';
-    }).join('');
-  }
-
-  var TAB_SVG = (window.DSM && window.DSM.icons && window.DSM.icons.bell)
-    ? window.DSM.renderIcon(window.DSM.icons.bell, 17)
-    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
-
-  /* his own admin nav (NAVG -> .adr-p, buttons .adr-i with data-a="tab"): add the
-     tab next to his, with the same markup, and render our panel when it is chosen */
-  function tab() {
-    var nav = document.querySelector('.adr-p');
-    if (!nav || nav.querySelector('[data-dsn-tab]')) return;
-    var b = document.createElement('button');
-    b.className = 'adr-i';
-    b.setAttribute('data-dsn-tab', '1');
-    b.setAttribute('data-a', 'tab');
-    b.setAttribute('data-k', 'ntf');
-    b.innerHTML = '<span class="dsn-navic">' + TAB_SVG + '</span>طلبات الإشعار';
-    var foot = nav.querySelector('.adr-f');
-    if (foot) nav.insertBefore(b, foot); else nav.appendChild(b);
-    b.addEventListener('click', function (ev) {
-      ev.preventDefault(); ev.stopImmediatePropagation();
-      nav.querySelectorAll('.adr-i').forEach(function (x) { x.classList.remove('a', 'a2'); });
-      b.classList.add('a');
-      var ab = document.getElementById('ab');
-      if (!ab) return;
-      var old = document.getElementById('dsn-adm');
-      if (old) old.remove();
-      var box = document.createElement('div');
-      box.id = 'dsn-adm'; box.className = 'box';
-      ab.innerHTML = '';
-      ab.appendChild(box);
-      render(box);
-    }, true);
-  }
-
-  function mount() {
-    tab();
-    var ab = document.getElementById('ab');
-    if (!ab || ab.querySelector('#dsn-adm')) return;
-    var box = document.createElement('div');
-    box.id = 'dsn-adm'; box.className = 'box';
-    ab.prepend(box);
-    render(box);
-    box.addEventListener('click', function (e) {
-      var cp = e.target.closest('[data-cp]');
-      if (cp) {
-        try { navigator.clipboard.writeText(cp.getAttribute('data-cp')); } catch (err) {}
-        cp.textContent = 'اتنسخ ✓'; setTimeout(function () { cp.textContent = 'نسخ الرقم'; }, 1400);
-        return;
-      }
-      var ct = e.target.closest('[data-ct]');
-      if (ct) {
-        var row = ct.closest('.dsn-adm-row'); if (!row) return;
-        var all = read(), pid = row.getAttribute('data-p'), i = +row.getAttribute('data-i');
-        if (!all[pid] || !all[pid][i]) return;
-        all[pid][i].c = all[pid][i].c ? 0 : 1; write(all); render(box);
-      }
-    }, true);
-  }
-  new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
-  mount();
-})();
 
 </script>
-<script id="ds-admin-js">
-/* DASOS back office skin — Shopify-style chrome.
-   Visual only: adds a top bar, a search filter and sidebar behaviour.
-   It never writes data, never calls Firebase, never changes status values. */
-(function () {
-  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LOGGED = false;
-  try { LOGGED = sessionStorage.getItem('dsl') === '1'; } catch (e) {}
-
-  function isAdmin() { return /^#admin/.test(location.hash); }
-
-  function sync() {
-    var on = isAdmin();
-    document.documentElement.classList.toggle('ds-admin', on);
-    if (on) { chrome(); tagOrders(); labels(); icons(); }
-  }
-
-  /* the customer-facing nav must not say "لوحة التحكم" */
-  function labels() {
-    var a = document.getElementById('admb');
-    if (!a) return;
-    var want = LOGGED ? 'حسابي' : 'تسجيل الدخول';
-    if (a.textContent.trim() !== want) a.textContent = want;
-  }
-
-  function icons(root) {
-    if (window.DSICONS) window.DSICONS.apply(root || document.getElementById('app') || document.body);
-  }
-
-  /* tag his order cards for the layout (visual only: adds classes + a date read from OR) */
-  function tagOrders() {
-    var cards = document.querySelectorAll('#ab .box.ord');
-    for (var i = 0; i < cards.length; i++) {
-      var c = cards[i];
-      if (c.getAttribute('data-ds-tagged')) continue;
-      c.setAttribute('data-ds-tagged', '1');
-      var kvs = [];
-      for (var j = 0; j < c.children.length; j++) if (c.children[j].classList && c.children[j].classList.contains('kv')) kvs.push(c.children[j]);
-      if (!kvs.length) continue;
-      kvs[0].classList.add('ds-ohd');
-      var sel = kvs[0].querySelector('select');
-      if (sel) {
-        var setSt = function () { c.setAttribute('data-dst', sel.value || ''); };
-        setSt();
-        if (!sel.__dsSt) { sel.__dsSt = 1; sel.addEventListener('change', setSt); }
-      }
-      if (kvs.length > 1) kvs[kvs.length - 1].classList.add('ds-oft');
-      for (var q = 1; q < kvs.length - 1; q++) {
-        if (/×/.test(kvs[q].textContent || '')) kvs[q].classList.add('ds-oi');
-      }
-      try {
-        var b = kvs[0].querySelector('b'), no = b ? b.textContent.trim() : '';
-        var list = (typeof OR !== 'undefined' && OR) ? OR : [];
-        for (var k = 0; k < list.length; k++) {
-          if (list[k].no === no && list[k].at && !kvs[0].querySelector('.ds-odate')) {
-            var d = document.createElement('span');
-            d.className = 'ds-odate';
-            d.textContent = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short' }).format(new Date(list[k].at));
-            kvs[0].insertBefore(d, kvs[0].querySelector('select'));
-            break;
-          }
-        }
-      } catch (e) {}
-    }
-  }
-
-  function chrome() {
-    var bar = document.querySelector('#app .adb');
-    if (!bar || bar.querySelector('.ds-asrch')) return;
-    var box = document.createElement('div');
-    box.className = 'ds-asrch';
-    box.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
-      '<input type="search" placeholder="بحث" aria-label="بحث">';
-    var store = document.createElement('span');
-    store.className = 'ds-astore';
-    store.innerHTML = '<b>D</b>DASOS';
-    var link = bar.querySelector('a.mu');
-    if (link) bar.insertBefore(box, link); else bar.appendChild(box);
-    bar.appendChild(store);
-    box.querySelector('input').addEventListener('input', function (e) {
-      filter(e.target.value.trim().toLowerCase());
-    });
-  }
-
-  function filter(q) {
-    var nodes = document.querySelectorAll('#ab .box.ord, #ab .stats .box, #ab .adg .box, #ab .box');
-    if (!q) { nodes.forEach(function (n) { n.style.display = ''; }); return; }
-    nodes.forEach(function (n) {
-      if (n.querySelector('.box')) return; /* keep containers */
-      var hit = (n.textContent || '').toLowerCase().indexOf(q) > -1;
-      n.style.display = hit ? '' : 'none';
-    });
-  }
-
-  /* the admin re-renders on every tab change, so re-apply the chrome */
-  var t = 0;
-  var mo = new MutationObserver(function () {
-    if (!isAdmin()) return;
-    clearTimeout(t);
-    t = setTimeout(function () { chrome(); tagOrders(); labels(); icons(); }, 40);
-  });
-  document.addEventListener('DOMContentLoaded', function () {
-    sync();
-    mo.observe(document.body, { childList: true, subtree: true });
-    var app = document.getElementById('app');
-    if (app) mo.observe(app, { childList: true, subtree: true });
-  });
-  window.addEventListener('hashchange', function () { setTimeout(sync, 0); setTimeout(sync, 120); });
-  setTimeout(sync, 0); setTimeout(sync, 400); setTimeout(sync, 1200);
-})();
-
-</script>
-
 <script id="ds-abs">
 (function(){
   var O="https://store.dasos-eg.workers.dev";
@@ -4804,6 +4112,122 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
       });
     }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','poster','data-src']});
   }catch(e){}
+})();
+</script>
+
+<style id="ds-foot">
+/* ---------- footer: black block, white wordmark, official social marks ---------- */
+html body footer{
+  position:relative;
+  background:radial-gradient(150% 78% at 50% -14%, rgba(124,43,51,.24) 0%, rgba(124,43,51,0) 64%), #161616 !important;
+  color:rgba(255,255,255,.6) !important;
+  border-top:0 !important;
+  padding:58px 24px 46px !important;
+  text-align:center;
+  overflow:hidden;
+}
+html body footer::after{
+  content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:min(520px,84%);height:1px;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.18),rgba(255,255,255,0));
+}
+html body footer #fl{
+  display:block;width:134px;height:auto;
+  margin:0 auto 30px !important;
+  filter:brightness(0) invert(1) !important;
+  opacity:1 !important;
+}
+html body footer .fsoc{
+  display:flex;align-items:center;justify-content:center;
+  gap:12px;margin:0 0 32px !important;flex-wrap:nowrap !important;
+}
+html body footer .fsoc .sk{
+  width:44px;height:44px;border-radius:50% !important;
+  background:transparent !important;color:#fff !important;
+  border:1px solid rgba(255,255,255,.26) !important;
+  transition:border-color .25s ease,background .25s ease,color .25s ease;
+}
+html body footer .fsoc .sk svg{width:19px;height:19px}
+html body footer .fsoc .sk:hover{
+  background:rgba(255,255,255,.07) !important;
+  border-color:rgba(255,255,255,.6) !important;color:#fff !important;
+}
+html body footer .fsoc a[href*="wa.me"]{
+  width:auto !important;height:44px !important;border-radius:99px !important;
+  padding:0 18px 0 13px !important;
+  background:#fff !important;color:#141414 !important;border:0 !important;
+  display:inline-flex !important;align-items:center;justify-content:center;gap:9px;
+  font-size:14px !important;font-weight:800 !important;letter-spacing:0;
+  box-shadow:0 1px 2px rgba(0,0,0,.4);
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+html body footer .fsoc a[href*="wa.me"] svg{width:25px;height:25px;flex:0 0 25px}
+html body footer .fsoc a[href*="wa.me"]:hover{
+  transform:translateY(-1px);
+  box-shadow:0 8px 22px rgba(0,0,0,.5);
+}
+html body footer .flk{
+  display:flex !important;align-items:center;justify-content:center;gap:24px !important;
+  max-width:330px;margin:0 auto !important;
+  padding-top:24px;border-top:1px solid rgba(255,255,255,.11);
+}
+html body footer .flk a{
+  color:rgba(255,255,255,.76) !important;
+  font-size:14px !important;font-weight:700 !important;
+  transition:color .2s ease;
+}
+html body footer .flk a:hover{color:#fff !important}
+@media (hover:hover) and (pointer:fine){
+  html body footer .fsoc a[href*="wa.me"]:hover{transform:translateY(-1px)}
+}
+@media (prefers-reduced-motion:reduce){
+  html body footer .fsoc .sk,html body footer .fsoc a[href*="wa.me"],html body footer .flk a{transition:none !important}
+}
+
+</style>
+<script id="ds-foot-js">
+/* ---------- footer: official WhatsApp + Instagram marks ---------- */
+(function () {
+  var WA = '<svg data-dsmark="wa" viewBox="0 0 175.216 175.552" aria-hidden="true" focusable="false"><path fill="#25D366" d="M87.184 25.227c-33.733 0-61.166 27.423-61.178 61.13a60.98 60.98 0 0 0 9.349 32.535l1.455 2.313-6.179 22.558 23.146-6.069 2.235 1.324c9.387 5.571 20.15 8.517 31.126 8.523h.023c33.707 0 61.14-27.426 61.153-61.135a60.75 60.75 0 0 0-17.895-43.251 60.75 60.75 0 0 0-43.235-17.928z"/><path fill="#fff" fill-rule="evenodd" d="M68.772 55.603c-1.378-3.061-2.828-3.123-4.137-3.176l-3.524-.043c-1.226 0-3.218.46-4.902 2.3s-6.435 6.287-6.435 15.332 6.588 17.785 7.506 19.013 12.718 20.381 31.405 27.75c15.529 6.124 18.689 4.906 22.061 4.6s10.877-4.447 12.408-8.74 1.532-7.971 1.073-8.74-1.685-1.226-3.525-2.146-10.877-5.367-12.562-5.981-2.91-.919-4.137.921-4.746 5.979-5.819 7.206-2.144 1.381-3.984.462-7.76-2.861-14.784-9.124c-5.465-4.873-9.154-10.891-10.228-12.73s-.114-2.835.808-3.751c.825-.824 1.838-2.147 2.759-3.22s1.224-1.84 1.836-3.065.307-2.301-.153-3.22-4.032-10.011-5.666-13.647"/></svg>';
+  var IG = '<svg data-dsmark="ig" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>';
+  function marks() {
+    var box = document.getElementById('fsoc');
+    if (!box) return;
+    var wa = box.querySelector('a[href*="wa.me"]');
+    if (wa && !wa.querySelector('svg[data-dsmark="wa"]')) {
+      var ow = wa.querySelector('svg'); if (ow) ow.parentNode.removeChild(ow);
+      wa.insertAdjacentHTML('afterbegin', WA);
+      wa.setAttribute('data-dsm', 'wa');
+    }
+    var ig = box.querySelector('a[href*="instagram"]');
+    if (ig && !ig.querySelector('svg[data-dsmark="ig"]')) {
+      var oi = ig.querySelector('svg'); if (oi) oi.parentNode.removeChild(oi);
+      ig.insertAdjacentHTML('afterbegin', IG);
+      ig.setAttribute('data-dsm', 'ig');
+    }
+  }
+  var t = null;
+  function soon() { clearTimeout(t); t = setTimeout(marks, 50); }
+  try { new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  marks(); setTimeout(marks, 350); setTimeout(marks, 1200);
+})();
+
+</script>
+
+<script id="ds-admin-guard">
+(function(){var st=document.createElement('style');st.id='ds-admin-hide';
+st.textContent='html.ds-admin-orig #ds-cart,html.ds-admin-orig #ds-route-line{display:none!important}';
+(document.head||document.documentElement).appendChild(st);})();
+(function(){
+  var IDS=['ds-theme','ds-foot'];
+  function apply(){
+    var on=/^#admin/.test(location.hash);
+    window.__dsAdmin=on;document.documentElement.classList.toggle('ds-admin-orig',on);
+    IDS.forEach(function(id){var el=document.getElementById(id);if(el){try{el.disabled=on;}catch(e){}}});
+  }
+  apply();
+  addEventListener('hashchange',apply);
+  setTimeout(apply,0);setTimeout(apply,250);setTimeout(apply,1000);
 })();
 </script>
 </body></html>
