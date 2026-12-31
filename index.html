@@ -1490,6 +1490,147 @@ html #app .hero2 .hb .btn.o:hover{background:rgba(246,239,228,.16)!important;bor
 .dsc-face{justify-content:center}
 #pkm .pkx{top:12px!important;inset-inline-end:auto!important;inset-inline-start:12px!important;width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;font-size:15px!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important}
 
+/* ============================================================
+   motion pass — reactbits-style, look and feel only.
+   Whole words and whole elements only: no per-character split,
+   no scramble, nothing that breaks Arabic letter joining.
+   ============================================================ */
+@media (prefers-reduced-motion:no-preference){
+  /* 1. hero headline: whole-word rise (his own per-word markup) + a light pass
+     that crosses the band BEHIND the text. The glyphs stay fully opaque at
+     every moment: no background-clip, no transparent fill, nothing that can
+     clip an inline box. */
+  html .hero2 .hc h1 b i{
+    color:#F3ECE1!important;-webkit-text-fill-color:#F3ECE1!important;
+    animation:dsRise .95s var(--ds-ease) both;
+    animation-delay:calc(var(--i)*.075s);
+  }
+  html .hero2 .hc h1{position:relative;isolation:isolate}
+  html .hero2 .hc h1::before{
+    content:"";position:absolute;z-index:-1;inset:-20% -6%;pointer-events:none;
+    background-image:linear-gradient(100deg,transparent 28%,rgba(243,236,225,.13) 44%,rgba(255,255,255,.20) 50%,rgba(243,236,225,.13) 56%,transparent 72%);
+    background-repeat:no-repeat;background-size:220% 100%;background-position:180% 0;
+    animation:dsPass 5.6s cubic-bezier(.45,0,.55,1) infinite;mix-blend-mode:screen;
+  }
+  @keyframes dsPass{0%{background-position:180% 0}58%,100%{background-position:-80% 0}}
+  /* rotating word under the headline */
+  html .hero2 .ds-rot{
+    display:flex;align-items:center;justify-content:center;height:1.6em;overflow:hidden;
+    margin:4px auto 12px;font:600 clamp(15px,4.6vw,19px)/1.6 Cairo,sans-serif;
+    color:rgba(243,236,225,.74);letter-spacing:.01em;
+  }
+  html .hero2 .ds-rot>span{display:block;animation:dsRotIn .6s cubic-bezier(.22,.78,.16,1) both}
+  html .hero2 .ds-rot.out>span{animation:dsRotOut .32s cubic-bezier(.45,0,.9,.4) both}
+  @keyframes dsRotIn{from{transform:translateY(110%);opacity:0}to{transform:none;opacity:1}}
+  @keyframes dsRotOut{from{transform:none;opacity:1}to{transform:translateY(-110%);opacity:0}}
+
+  /* 2. buttons: specular sweep through the existing button system */
+  html .btn{position:relative;overflow:hidden}
+  html .btn::after{
+    content:"";position:absolute;top:-50%;bottom:-50%;left:-70%;width:42%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.42),transparent);
+    transform:skewX(-16deg);opacity:0;pointer-events:none;
+    transition:left .72s cubic-bezier(.22,.78,.16,1),opacity .18s;
+  }
+  html .btn:hover::after{left:125%;opacity:1}
+  html .btn:active::after{left:125%;opacity:.9;transition-duration:.42s}
+  html .hero2 .hb .btn::after{background:linear-gradient(100deg,transparent,rgba(23,19,15,.14),transparent)}
+
+  /* 3. product cards: pointer tilt + glare, and a scroll-in reveal */
+  html .grid .card .ds-glare{
+    position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+    background:radial-gradient(300px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.20),transparent 62%);
+    mix-blend-mode:screen;
+  }
+  html .grid .card:hover .ds-glare{opacity:1}
+  html .grid .card{
+    transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transition:transform .42s cubic-bezier(.22,.78,.16,1);
+  }
+  html .ds-rev{opacity:0;transform:translateY(18px)}
+  html .ds-rev.ds-in{opacity:1;transform:none;transition:opacity .58s cubic-bezier(.22,.78,.16,1),transform .58s cubic-bezier(.22,.78,.16,1)}
+
+  /* 4. micro-moments */
+  html .ds-pop{animation:dsPop .52s cubic-bezier(.2,1.35,.4,1)}
+  @keyframes dsPop{0%{transform:scale(1)}34%{transform:scale(.94)}68%{transform:scale(1.035)}100%{transform:scale(1)}}
+  html .ds-flipimg{animation:dsFlipImg .6s cubic-bezier(.2,1.25,.4,1)}
+  @keyframes dsFlipImg{0%{transform:perspective(700px) rotateY(0)}45%{transform:perspective(700px) rotateY(-16deg)}100%{transform:perspective(700px) rotateY(0)}}
+  html .done .ok svg{width:40px;height:40px;display:block}
+  html .done .ok svg path{stroke-dasharray:34;stroke-dashoffset:34;animation:dsDraw .55s .16s cubic-bezier(.22,.78,.16,1) forwards}
+  html .done .ok{animation:dsOkPop .55s cubic-bezier(.2,1.35,.4,1) both}
+  @keyframes dsDraw{to{stroke-dashoffset:0}}
+  @keyframes dsOkPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+}
+html .done .ok svg{width:54px;height:54px;margin:0 auto 8px}
+html .done .ok svg path{stroke:#16a34a!important;stroke-width:2!important}
+html .hero2 .ds-rot{margin-top:8px!important}
+
+/* ============================================================
+   gift dock — the earned discount code lives in a small side tab,
+   never over the page. Tap opens a side panel with the code and
+   the countdown; closing puts the tab back.
+   ============================================================ */
+html body #pkpill{
+  position:fixed!important;left:0!important;right:auto!important;
+  top:50%!important;bottom:auto!important;transform:translateY(-50%);
+  width:34px!important;height:46px!important;padding:0!important;border:0!important;
+  border-radius:0 14px 14px 0!important;
+  background:#171310!important;color:#F6EFE4!important;
+  font-size:0!important;line-height:0!important;letter-spacing:0!important;
+  box-shadow:0 10px 24px rgba(23,19,15,.26)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  z-index:59!important;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .2s cubic-bezier(.22,.78,.16,1);
+}
+html body #pkpill>*{display:none!important}
+html body #pkpill::before{
+  content:"";width:18px;height:18px;display:block;
+  background-repeat:no-repeat;background-position:center;background-size:18px 18px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F6EFE4' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4' rx='1'/%3E%3Cpath d='M12 8v13'/%3E%3Cpath d='M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7'/%3E%3Cpath d='M7.5 8a2.5 2.5 0 0 1 0-5A4.8 4.8 0 0 1 12 8a4.8 4.8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5'/%3E%3C/svg%3E");
+}
+html body #pkpill:active{transform:translateY(-50%) scale(.94)}
+
+html body .dsg{position:fixed;inset:0;z-index:2147483050;pointer-events:none}
+html body .dsg[aria-hidden="true"]{pointer-events:none}
+html body .dsg .dsg-s{
+  position:absolute;inset:0;background:rgba(23,19,15,.32);opacity:0;
+  transition:opacity .26s;pointer-events:none;
+}
+html body .dsg.on .dsg-s{opacity:1;pointer-events:auto}
+html body .dsg-p{
+  position:absolute;top:50%;left:0;width:min(304px,86vw);
+  transform:translate(-104%,-50%);
+  transition:transform .34s cubic-bezier(.22,.78,.16,1);
+  background:#F6EFE4;color:#171310;border:1px solid rgba(23,19,15,.10);border-left:0;
+  border-radius:0 20px 20px 0;box-shadow:0 24px 60px rgba(23,19,15,.30);
+  padding:20px 18px 16px;display:grid;gap:12px;direction:rtl;
+  font-family:Cairo,sans-serif;pointer-events:auto;
+}
+html body .dsg.on .dsg-p{transform:translate(0,-50%)}
+html body .dsg-x{
+  position:absolute;top:12px;inset-inline-start:auto;inset-inline-end:12px;width:34px;height:34px;
+  display:flex;align-items:center;justify-content:center;padding:0;
+  border:1px solid rgba(23,19,15,.16);border-radius:50%;background:transparent;cursor:pointer;
+}
+html body .dsg-x svg{width:15px;height:15px}
+html body .dsg-h{display:flex;align-items:center;gap:10px;padding-inline-end:40px}
+html body .dsg-i{width:34px;height:34px;border-radius:10px;background:#171310;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+html body .dsg-i svg{width:18px;height:18px}
+html body .dsg-h b{display:block;font:800 15px/1.3 Cairo,sans-serif;color:#171310}
+html body .dsg-h i{display:block;font:500 11.5px/1.5 Cairo,sans-serif;color:#6b6257;font-style:normal}
+html body .dsg-big{display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px 0}
+html body .dsg-big b{font:800 50px/1 Cairo,sans-serif;color:#171310;letter-spacing:-.03em;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+html body .dsg-big span{font:500 12.5px/1.6 Cairo,sans-serif;color:#6b6257}
+html body .dsg-code{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px dashed rgba(23,19,15,.26);border-radius:12px;background:#F5F0E6}
+html body .dsg-code span{font:500 11.5px/1 Cairo,sans-serif;color:#6b6257}
+html body .dsg-code b{flex:1;text-align:center;font:700 16px/1 Cairo,sans-serif;letter-spacing:.12em;color:#171310;direction:ltr;unicode-bidi:isolate}
+html body .dsg-cp{border:0;background:#171310;color:#F6EFE4;border-radius:8px;height:30px;padding:0 10px;font:600 11.5px/1 Cairo,sans-serif;cursor:pointer}
+html body .dsg-v{margin:0;font:400 12px/1.7 Cairo,sans-serif;color:#6b6257}
+html body .dsg-v b{color:#171310;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){
+  html body #pkpill,html body .dsg-p,html body .dsg .dsg-s{transition:none!important}
+}
+
 </style>
 <style id="ds-admin">
 /* ============================================================
@@ -3303,6 +3444,209 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   var mo = new MutationObserver(function () { scan(); });
   mo.observe(document.documentElement, { childList: true, subtree: true });
   scan();
+})();
+
+/* ============ motion pass: whole words and whole elements only ============ */
+(function () {
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (RM) return;
+
+  var WORDS = ['بمزاجك', 'بتصميمك', 'بستايلك'];
+  var wi = 0;
+
+  /* rotating word under the hero headline */
+  function hero() {
+    var h1 = document.querySelector('.hero2 .hc h1');
+    if (!h1) return;
+    var rot = document.querySelector('.hero2 .ds-rot');
+    if (!rot) {
+      rot = document.createElement('div');
+      rot.className = 'ds-rot';
+      rot.setAttribute('aria-hidden', 'true');
+      rot.innerHTML = '<span>' + WORDS[0] + '</span>';
+      h1.parentNode.insertBefore(rot, h1.nextSibling);
+    }
+    if (rot.__t) return;
+    rot.__t = setInterval(function () {
+      if (!document.body.contains(rot)) { clearInterval(rot.__t); return; }
+      rot.classList.add('out');
+      setTimeout(function () {
+        wi = (wi + 1) % WORDS.length;
+        rot.innerHTML = '<span>' + WORDS[wi] + '</span>';
+        rot.classList.remove('out');
+      }, 320);
+    }, 2900);
+  }
+
+  /* scroll-in reveal for product cards and section headings */
+  var io = null;
+  function reveal() {
+    if (!io) {
+      io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('ds-in'); io.unobserve(e.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }
+    var sel = '.grid .card, #app h2, #app .h3, #app .sband, #app .fq';
+    document.querySelectorAll(sel).forEach(function (e) {
+      if (e.classList.contains('ds-rev') || e.classList.contains('ds-in')) return;
+      if (e.getBoundingClientRect().top < window.innerHeight * 0.92) return; /* already on screen: no flash */
+      e.classList.add('ds-rev');
+      io.observe(e);
+    });
+  }
+
+  /* card glare + tilt */
+  function glare() {
+    document.querySelectorAll('.grid .card').forEach(function (c) {
+      var ph = c.querySelector('.ph');
+      if (!ph || ph.querySelector('.ds-glare')) return;
+      var g = document.createElement('div');
+      g.className = 'ds-glare';
+      ph.appendChild(g);
+      var fine = true;
+      c.addEventListener('pointermove', function (ev) {
+        var r = ph.getBoundingClientRect();
+        var px = (ev.clientX - r.left) / r.width;
+        var py = (ev.clientY - r.top) / r.height;
+        g.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        g.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        if (ev.pointerType && ev.pointerType !== 'mouse') return;
+        c.style.setProperty('--ry', ((px - 0.5) * 7).toFixed(2) + 'deg');
+        c.style.setProperty('--rx', ((0.5 - py) * 5).toFixed(2) + 'deg');
+      });
+      c.addEventListener('pointerleave', function () {
+        c.style.setProperty('--rx', '0deg');
+        c.style.setProperty('--ry', '0deg');
+      });
+    });
+  }
+
+  /* add to cart: a spring on the button and a small flip on the product image */
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-act="add"], .qa');
+    if (!b) return;
+    b.classList.remove('ds-pop');
+    void b.offsetWidth;
+    b.classList.add('ds-pop');
+    var card = b.closest('.card');
+    var img = card && card.querySelector('.ph');
+    if (img) {
+      img.classList.remove('ds-flipimg');
+      void img.offsetWidth;
+      img.classList.add('ds-flipimg');
+    }
+  }, true);
+
+  /* order confirmation: draw the check instead of printing the glyph */
+  function check() {
+    document.querySelectorAll('.done .ok').forEach(function (ok) {
+      if (ok.querySelector('svg')) return;
+      if (!/✓/.test(ok.textContent || '')) return;
+      ok.textContent = '';
+      ok.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12.6l5 5L19.5 6.8" stroke="#1F1D1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    });
+  }
+
+  function all() { hero(); reveal(); glare(); check(); }
+  var mo = new MutationObserver(function () { all(); });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  all();
+})();
+
+/* ============ gift dock: earned code in a side tab ============
+   His pill (#pkpill) keeps its own text and its own lifetime; this only
+   changes where it sits and what a tap does. The code and the 12-hour
+   countdown come from the same record his pill reads. Nothing is written. */
+(function () {
+  var PKH = 12 * 3600 * 1000;
+  var panel = null, pEl = null, cEl = null, cdEl = null, timer = 0;
+
+  function rec() { try { return JSON.parse(localStorage.getItem('dasos_pk') || 'null'); } catch (e) { return null; } }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function clock(ms) {
+    ms = Math.max(0, Math.floor(ms / 1000));
+    return pad(Math.floor(ms / 3600)) + ':' + pad(Math.floor((ms % 3600) / 60)) + ':' + pad(ms % 60);
+  }
+  var GIFT = '<svg viewBox="0 0 24 24" fill="none" stroke="#F6EFE4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 4.8 0 0 1 12 8a4.8 4.8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>';
+
+  function build() {
+    if (panel) return panel;
+    panel = document.createElement('div');
+    panel.className = 'dsg';
+    panel.id = 'ds-gift';
+    panel.setAttribute('aria-hidden', 'true');
+    panel.innerHTML =
+      '<div class="dsg-s" data-x></div>' +
+      '<aside class="dsg-p" role="dialog" aria-modal="true" aria-label="خصمك">' +
+      '<button class="dsg-x" type="button" data-x aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#171310" stroke-width="2" stroke-linecap="round"/></svg></button>' +
+      '<div class="dsg-h"><span class="dsg-i">' + GIFT + '</span><div><b>خصمك</b><i>جاهز للاستخدام في السلة</i></div></div>' +
+      '<div class="dsg-big"><b data-p>—</b><span>خصم على طلبك</span></div>' +
+      '<div class="dsg-code"><span>كودك</span><b data-c dir="ltr">—</b><button class="dsg-cp" type="button" data-copy>نسخ</button></div>' +
+      '<p class="dsg-v">الكود صالح 12 ساعة — باقي <b data-cd dir="ltr">—</b></p>' +
+      '</aside>';
+    document.body.appendChild(panel);
+    pEl = panel.querySelector('[data-p]');
+    cEl = panel.querySelector('[data-c]');
+    cdEl = panel.querySelector('[data-cd]');
+    panel.addEventListener('click', function (e) {
+      if (e.target.closest('[data-x]')) { close(); return; }
+      var cp = e.target.closest('[data-copy]');
+      if (cp) {
+        var m = rec();
+        if (m && m.c) {
+          try { navigator.clipboard.writeText(m.c); } catch (err) {}
+          cp.textContent = 'اتنسخ';
+          setTimeout(function () { cp.textContent = 'نسخ'; }, 1600);
+        }
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && panel && panel.classList.contains('on')) close();
+    });
+    return panel;
+  }
+
+  function fill() {
+    var m = rec();
+    if (!m || !m.c) return false;
+    if (pEl) pEl.textContent = m.p + '%';
+    if (cEl) cEl.textContent = m.c;
+    if (cdEl) cdEl.textContent = clock(m.at + PKH - Date.now());
+    return m.at + PKH - Date.now() > 0;
+  }
+
+  function open() {
+    build();
+    if (!fill()) return;
+    panel.classList.add('on');
+    panel.setAttribute('aria-hidden', 'false');
+    if (timer) clearInterval(timer);
+    timer = setInterval(function () {
+      if (!fill()) { close(); return; }
+    }, 1000);
+    var x = panel.querySelector('.dsg-x');
+    if (x) try { x.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function close() {
+    if (!panel) return;
+    panel.classList.remove('on');
+    panel.setAttribute('aria-hidden', 'true');
+    if (timer) { clearInterval(timer); timer = 0; }
+    var pill = document.getElementById('pkpill');
+    if (pill) try { pill.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  /* the tab opens the panel; his own copy-on-tap moves into the panel's copy button */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#pkpill');
+    if (!b) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    open();
+  }, true);
 })();
 
 </script>
