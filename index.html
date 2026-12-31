@@ -2020,6 +2020,50 @@ html .ctc .cti .ds-fs-p{opacity:1}
 html .ctc .cti .ds-fs-c{opacity:0}
 html .ctc .cti .ds-fs-t{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;color:#FAFAFA;opacity:0;transform-origin:50% 50%}
 
+/* ============ hold-to-confirm delete buttons ============
+   Reference: reactbits.dev/micro/hold-button. Same colour logic (matte dark,
+   red fill), same 2000ms linear fill with the scrolling wave crest, same
+   200ms ease-out unwind, same .97 press. Each control keeps its own box so
+   nothing on the page reflows. */
+html .ds-hb{
+  --hb-bg:#27272A;--hb-fill:#DC3745;--hb-text:#F5F5F5;--hb-fill-text:#FFFFFF;
+  --hb-p:0;--hb-wave:5px;--hb-cycles:1.8;
+  position:relative;isolation:isolate;overflow:hidden;
+  background:var(--hb-bg)!important;color:var(--hb-text)!important;border-color:transparent!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.07),0 2px 3px rgba(0,0,0,.05);
+  transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 200ms cubic-bezier(.23,1,.32,1);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+html .ds-hb[data-hb="hold"]{transform:scale(.97)}
+html .ds-hb[data-hb="hold"],html .ds-hb[data-hb="done"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.07),0 5px 16px -4px rgba(220,55,69,.42)}
+html .ds-hb .hb-idle{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;
+  transition:opacity 200ms ease,filter 200ms ease,transform 240ms cubic-bezier(.23,1,.32,1)}
+html .ds-hb[data-hb="done"] .hb-idle{opacity:0;filter:blur(2px)}
+html .ds-hb .hb-clip{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;overflow:hidden}
+html .ds-hb .hb-fill{position:absolute;inset:0;display:grid;place-items:center;background:var(--hb-fill);color:var(--hb-fill-text);
+  clip-path:inset(0 0 0 calc((1 - var(--hb-p)) * (100% + .75 * var(--hb-wave)) - var(--hb-p) * .25 * var(--hb-wave)))}
+html .ds-hb .hb-crest{position:absolute;inset:0;display:grid;place-items:center;background:var(--hb-fill);color:var(--hb-fill-text);
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='200' viewBox='0 0 20 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H10C18 8 18 25.3 10 33.3S2 58.7 10 66.7S18 92 10 100S2 125.3 10 133.3S18 158.7 10 166.7S2 192 10 200H0Z'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='200' viewBox='0 0 20 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H10C18 8 18 25.3 10 33.3S2 58.7 10 66.7S18 92 10 100S2 125.3 10 133.3S18 158.7 10 166.7S2 192 10 200H0Z'/%3E%3C/svg%3E");
+  -webkit-mask-repeat:repeat-y;mask-repeat:repeat-y;
+  -webkit-mask-size:var(--hb-wave) calc(var(--hb-h,44px) * 2);mask-size:var(--hb-wave) calc(var(--hb-h,44px) * 2);
+  -webkit-mask-position-x:calc((1 - var(--hb-p)) * (var(--hb-w,120px) + var(--hb-wave)) - var(--hb-wave));
+  mask-position-x:calc((1 - var(--hb-p)) * (var(--hb-w,120px) + var(--hb-wave)) - var(--hb-wave));
+  -webkit-mask-position-y:calc(-1 * var(--hb-p) * var(--hb-cycles) * var(--hb-h,44px));
+  mask-position-y:calc(-1 * var(--hb-p) * var(--hb-cycles) * var(--hb-h,44px));
+}
+html .ds-hb .hb-lab{font-weight:800;white-space:nowrap;font-size:inherit;line-height:1}
+html .ds-hb .hb-pulse{position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;opacity:0}
+html .ds-hb[data-hb="done"] .hb-pulse{animation:hbPulse 600ms cubic-bezier(.23,1,.32,1) forwards}
+@keyframes hbPulse{from{opacity:1;box-shadow:0 0 0 0 rgba(220,55,69,.55)}to{opacity:0;box-shadow:0 0 0 14px rgba(220,55,69,0)}}
+@media (prefers-reduced-motion:reduce){
+  html .ds-hb[data-hb="hold"]{transform:none}
+  html .ds-hb .hb-crest{display:none}
+  html .ds-hb .hb-fill{clip-path:inset(0);opacity:0;transition:opacity 200ms ease}
+  html .ds-hb[data-hb="hold"] .hb-fill,html .ds-hb[data-hb="done"] .hb-fill{opacity:1;transition:opacity 2000ms linear}
+  html .ds-hb[data-hb="done"] .hb-pulse{animation:none}
+}
+
 </style>
 <style id="ds-admin">
 /* ============================================================
@@ -4428,6 +4472,147 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     var wait = Math.max(0, FOLD + FLY + TICK_HOLD - (Date.now() - at));
     setTimeout(function () { go(a.getAttribute('href')); }, wait);
   }, true);
+  try { new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  scan();
+})();
+
+/* ============ hold-to-confirm on every delete control ============
+   Reference: reactbits.dev/micro/hold-button. Press and hold: a red fill
+   sweeps across behind a scrolling wave crest over 2000ms, the button scales
+   to .97, and only when the fill completes does the original action run.
+   Release early and it unwinds in 200ms with an ease-out. A tap does nothing.
+   Each control keeps its own size, place and handler: this only gates the
+   click that would have run it. */
+(function () {
+  var HOLD = 2000, RELEASE = 200, PRESS = 0.97, RESET = 1200;
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SEL = '.rm[data-act="cr"],[data-a="pdel"],[data-hv="del"],[data-c="1"],[data-act="od"]';
+
+  function mount(el) {
+    if (!el || el.getAttribute('data-hb')) return;
+    el.setAttribute('data-hb', 'idle');
+    el.classList.add('ds-hb');
+    var idle = document.createElement('span');
+    idle.className = 'hb-idle';
+    while (el.firstChild) idle.appendChild(el.firstChild);
+    el.appendChild(idle);
+    var clip = document.createElement('span');
+    clip.className = 'hb-clip';
+    clip.setAttribute('aria-hidden', 'true');
+    clip.innerHTML = '<span class="hb-fill"><span class="hb-lab"></span></span>' +
+      '<span class="hb-crest"><span class="hb-lab"></span></span>';
+    el.appendChild(clip);
+    var pulse = document.createElement('span');
+    pulse.className = 'hb-pulse';
+    el.appendChild(pulse);
+    measure(el);
+  }
+
+  function measure(el) {
+    var r = el.getBoundingClientRect();
+    el.style.setProperty('--hb-w', r.width + 'px');
+    el.style.setProperty('--hb-h', r.height + 'px');
+    el.style.setProperty('--hb-cycles', String(HOLD / 1100));
+  }
+
+  function label(el) {
+    var t = (el.querySelector('.hb-idle') ? el.querySelector('.hb-idle').textContent : el.textContent) || '';
+    return t.trim();
+  }
+
+  var g = new WeakMap();
+
+  function setP(el, v) {
+    el.style.setProperty('--hb-p', v.toFixed(4));
+  }
+
+  function drive(el, to, ms, ease, done) {
+    var st = g.get(el) || {};
+    if (st.raf) cancelAnimationFrame(st.raf);
+    var from = st.p || 0, start = performance.now();
+    st.to = to; st.p = from;
+    g.set(el, st);
+    function step(now) {
+      var t = ms > 0 ? Math.min(1, (now - start) / ms) : 1;
+      st.p = from + (to - from) * ease(t);
+      setP(el, st.p);
+      if (t < 1) { st.raf = requestAnimationFrame(step); return; }
+      st.raf = 0;
+      if (done) done();
+    }
+    st.raf = requestAnimationFrame(step);
+  }
+
+  function begin(el) {
+    if (el.getAttribute('data-hb') !== 'idle') return;
+    measure(el);
+    var t = label(el);
+    el.querySelectorAll('.hb-lab').forEach(function (n) { n.textContent = t; });
+    el.setAttribute('data-hb', 'hold');
+    el.setAttribute('data-hb-at', String(Date.now()));
+    drive(el, 1, HOLD, function (x) { return x; });
+    var st = g.get(el) || {}; st.timer = setTimeout(function () { complete(el); }, HOLD + 60); g.set(el, st);
+  }
+
+  function complete(el) {
+    if (el.getAttribute('data-hb') !== 'hold') return;
+    el.setAttribute('data-hb', 'done');
+    fire(el);
+    setTimeout(function () {
+      el.setAttribute('data-hb', 'idle');
+      drive(el, 0, 0, function (x) { return x; });
+    }, RESET);
+  }
+
+  function cancel(el) {
+    if (el.getAttribute('data-hb') !== 'hold') return;
+    var st = g.get(el) || {};
+    clearTimeout(st.timer);
+    el.setAttribute('data-hb', 'idle');
+    drive(el, 0, RELEASE, function (t) { return 1 - Math.pow(1 - t, 3); });
+  }
+
+  /* the hold is the only way through: his own click never runs on its own */
+  function fire(el) {
+    el.__dsGo = true;
+    try { el.click(); } catch (e) {}
+    setTimeout(function () { el.__dsGo = false; }, 0);
+  }
+
+  function bind(el) {
+    if (el.getAttribute('data-hb-b')) return;
+    el.setAttribute('data-hb-b', '1');
+    el.addEventListener('click', function (e) {
+      if (el.__dsGo) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || !e.isPrimary) return;
+      begin(el);
+    });
+    el.addEventListener('pointerup', function () { cancel(el); });
+    el.addEventListener('pointerleave', function () { cancel(el); });
+    el.addEventListener('pointercancel', function () { cancel(el); });
+    el.addEventListener('blur', function () { cancel(el); });
+    el.addEventListener('keydown', function (e) {
+      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); begin(el); }
+    });
+    el.addEventListener('keyup', function (e) {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); cancel(el); }
+    });
+    if (RM) el.setAttribute('data-hb-rm', '1');
+  }
+
+  function scan() {
+    document.querySelectorAll(SEL).forEach(function (el) { mount(el); bind(el); });
+  }
+  document.addEventListener('pointerup', function () {
+    document.querySelectorAll('[data-hb="hold"]').forEach(cancel);
+  }, true);
+  window.addEventListener('blur', function () {
+    document.querySelectorAll('[data-hb="hold"]').forEach(cancel);
+  });
   try { new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   scan();
 })();
