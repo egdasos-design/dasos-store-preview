@@ -4488,9 +4488,13 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
 (function () {
   var HOLD = 2000, RELEASE = 200, RESET = 1200;
   var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* every remove control whatever its class: the bag row (.rm) and the bag
-     drawer's cross (.ds-di-x) both carry data-act="cr" */
-  var SEL = '[data-act="cr"],[data-a="pdel"],[data-hv="del"],[data-c="1"],[data-act="od"]';
+  /* Only real delete controls. data-act="cr" is both remove buttons (the bag
+     row and the drawer cross); data-a="pdel" and data-hv="del" are the admin
+     deletes; data-act="od" is the order delete, and it is the same element
+     before and after it flips itself into its confirm state, so it stays
+     gated in both. Nothing is matched by a state attribute: data-c is a
+     colour index on hidden upload inputs in this codebase, not a confirm. */
+  var SEL = '[data-act="cr"],[data-a="pdel"],[data-hv="del"],[data-act="od"]';
   var hold = null;
 
   function keyOf(el) {
@@ -4514,7 +4518,11 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   }
 
   function mount(el) {
-    if (!el || el.getAttribute('data-hb')) return;
+    if (!el || el.getAttribute('data-hb')) return false;
+    /* never on a form field, and never on anything that wraps other controls:
+       the gate holds the click, so a wrapper would swallow everything inside */
+    if (/^(INPUT|SELECT|TEXTAREA|FORM|FIELDSET|OPTION)$/.test(el.tagName)) return false;
+    if (el.querySelector('button,a,input,select,textarea,[role="button"]')) return false;
     el.setAttribute('data-hb', 'idle');
     el.classList.add('ds-hb');
     var idle = document.createElement('span');
@@ -4532,6 +4540,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     el.appendChild(pulse);
     measure(el);
     if (hold && keyOf(el) === hold.key) paint();
+    return true;
   }
 
   function paint() {
@@ -4621,7 +4630,9 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     });
     el.addEventListener('pointermove', function (e) {
       if (e.pointerId !== el.__dsPid || !el.__dsR) return;
-      var r = el.__dsR, PAD = 10;
+      /* measure the element now, not where it was when the press started:
+         a drawer still sliding must not look like the finger drifting off */
+      var r = el.getBoundingClientRect(), PAD = 10;
       if (e.clientX < r.left - PAD || e.clientX > r.right + PAD ||
           e.clientY < r.top - PAD || e.clientY > r.bottom + PAD) {
         el.__dsPid = null;
@@ -4653,7 +4664,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   }
 
   function scan() {
-    document.querySelectorAll(SEL).forEach(function (el) { mount(el); bind(el); });
+    document.querySelectorAll(SEL).forEach(function (el) { if (mount(el)) bind(el); });
   }
   window.addEventListener('blur', function () { cancel(); });
   try { new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
