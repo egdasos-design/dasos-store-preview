@@ -1444,6 +1444,52 @@ html #app .hero2 .hb .btn.o:hover{background:rgba(246,239,228,.16)!important;bor
 #pkm #pkcd{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 #pkm .pkgo{height:50px!important;border-radius:14px!important;font-weight:700!important}
 
+/* ============ discount reveal card (replaces the wheel face) ============ */
+#pkm .pkw{display:none!important}
+#pkm .pkcf{display:none!important}
+#pkm .pkp>h2,#pkm .pkp>p,#pkm .pksp,#pkm .pkres{display:none!important}
+#pkm .pkp{width:min(340px,92vw)!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;perspective:1400px}
+#pkm .pkx{top:10px!important;inset-inline-start:10px!important;z-index:5}
+.dsc{position:relative;display:grid;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.22,.78,.16,1);will-change:transform}
+.dsc.flip{transform:rotateY(180deg)}
+.dsc-face{
+  grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:#FBF7F0;border:1px solid rgba(23,19,15,.12);border-radius:22px;
+  padding:26px 22px 22px;box-shadow:0 24px 60px -28px rgba(23,19,15,.5);
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;
+}
+.dsc-back{transform:rotateY(180deg)}
+.dsc-mark{
+  display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;
+  background:#171310;color:#F6EFE4;font:800 17px/1 Cairo,sans-serif;margin-bottom:6px;
+}
+.dsc h3{margin:0;font:700 20px/1.4 Cairo,sans-serif;color:#171310;letter-spacing:-.01em}
+.dsc p{margin:0;font:400 13.5px/1.8 Cairo,sans-serif;color:#6b6257}
+.dsc-btn{
+  width:100%;height:50px;margin-top:8px;border:0;border-radius:14px;background:#171310;color:#F6EFE4;
+  font:700 15px/1 Cairo,sans-serif;cursor:pointer;transition:background .16s,transform .16s;
+}
+.dsc-btn:hover{background:#241f1a}
+.dsc-btn:active{transform:scale(.985)}
+.dsc-btn.ghost{background:transparent;color:#171310;border:1px solid rgba(23,19,15,.18)}
+.dsc-busy{height:2px;width:100%;margin-top:10px;border-radius:2px;background:rgba(23,19,15,.1);overflow:hidden;display:none}
+.dsc.busy .dsc-busy{display:block}
+.dsc-busy i{display:block;height:100%;width:38%;border-radius:2px;background:#4C5442;animation:dscSweep 1.05s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes dscSweep{0%{transform:translateX(-100%)}100%{transform:translateX(360%)}}
+.dsc-big{display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px 0 4px}
+.dsc-big b{font:800 54px/1 Cairo,sans-serif;color:#171310;letter-spacing:-.03em;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.dsc-big span{font:500 12.5px/1.6 Cairo,sans-serif;color:#6b6257}
+.dsc-code{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border:1px dashed rgba(23,19,15,.26);border-radius:12px;background:#F5F0E6}
+.dsc-code span{font:500 11.5px/1 Cairo,sans-serif;color:#6b6257}
+.dsc-code b{flex:1;text-align:center;font:700 16px/1 Cairo,sans-serif;letter-spacing:.12em;color:#171310;direction:ltr;unicode-bidi:isolate}
+.dsc-copy{border:0;background:#171310;color:#F6EFE4;border-radius:8px;height:30px;padding:0 10px;font:600 11.5px/1 Cairo,sans-serif;cursor:pointer}
+.dsc-valid{margin:0;font:400 12px/1.7 Cairo,sans-serif;color:#6b6257}
+.dsc-valid b{color:#171310;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+@media(max-width:400px){.dsc-big b{font-size:46px}}
+#pkm .pkx{top:12px!important;inset-inline-start:auto!important;inset-inline-end:12px!important;width:34px!important;height:34px!important;font-size:15px!important}
+.dsc-face{justify-content:center}
+#pkm .pkx{top:12px!important;inset-inline-end:auto!important;inset-inline-start:12px!important;width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;font-size:15px!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important}
+
 </style>
 <style id="ds-admin">
 /* ============================================================
@@ -3103,6 +3149,111 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
       o.el.style.setProperty('--my', (o.y - r.top) + 'px');
     });
   }, { passive: true });
+})();
+
+/* ============ discount reveal card ============
+   Presentation only. His promotion code still decides the outcome, writes the
+   record, the Firebase pick and the PICK code. This swaps the wheel face for a
+   card that flips to the same result. */
+(function () {
+  var PKH = 12 * 3600 * 1000;
+  var seen = 0;
+
+  function money(n) { return n; }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function clock(ms) {
+    ms = Math.max(0, Math.floor(ms / 1000));
+    return pad(Math.floor(ms / 3600)) + ':' + pad(Math.floor((ms % 3600) / 60)) + ':' + pad(ms % 60);
+  }
+  function rec() {
+    try { return JSON.parse(localStorage.getItem('dasos_pk') || 'null'); } catch (e) { return null; }
+  }
+  function face(win, p, code, at) {
+    var back = document.createElement('div');
+    back.className = 'dsc-face dsc-back';
+    if (win) {
+      back.innerHTML =
+        '<div class="dsc-big"><b>' + p + '%</b><span>خصم على طلبك</span></div>' +
+        '<div class="dsc-code"><span>كودك</span><b>' + code + '</b><button class="dsc-copy" type="button">نسخ</button></div>' +
+        '<p class="dsc-valid">الكود صالح 12 ساعة بس — باقي <b data-cd>12:00:00</b></p>' +
+        '<button class="dsc-btn" type="button" data-go>استخدم الخصم وكمّل التسوق</button>';
+      var cp = back.querySelector('.dsc-copy');
+      cp.onclick = function () {
+        var t = code;
+        try { navigator.clipboard.writeText(t); } catch (e) {}
+        cp.textContent = 'اتنسخ';
+        setTimeout(function () { cp.textContent = 'نسخ'; }, 1600);
+      };
+      var cd = back.querySelector('[data-cd]');
+      var tick = function () { if (cd) cd.textContent = clock(at + PKH - Date.now()); };
+      tick();
+      back._t = setInterval(tick, 1000);
+    } else {
+      back.innerHTML =
+        '<h3>مفيش خصم المرة دي</h3>' +
+        '<p>مفيش خصم على الزيارة دي. لو عندك كود خصم استخدمه في السلة، وابقى قابلنا تاني.</p>' +
+        '<button class="dsc-btn" type="button" data-go>كمّل التسوق</button>';
+    }
+    back.querySelector('[data-go]').onclick = function () {
+      var go = document.querySelector('#pkm .pkres .pkgo');
+      if (go) go.click();
+      else { var m = document.getElementById('pkm'); if (m) m.remove(); }
+    };
+    return back;
+  }
+
+  function build(pk) {
+    if (pk.querySelector('.dsc')) return;
+    var card = document.createElement('div');
+    card.className = 'dsc';
+    card.innerHTML =
+      '<div class="dsc-face dsc-front">' +
+      '<span class="dsc-mark">D</span>' +
+      '<h3>خصم على طلبك</h3>' +
+      '<p>لفّة واحدة بس، والكود صالح 12 ساعة</p>' +
+      '<button class="dsc-btn" type="button" data-open>افتح الكارت</button>' +
+      '<div class="dsc-busy"><i></i></div>' +
+      '</div>';
+    pk.appendChild(card);
+
+    var open = card.querySelector('[data-open]');
+    open.onclick = function () {
+      var spin = pk.querySelector('.pksp');
+      var before = rec();
+      var t0 = Date.now();
+      card.classList.add('busy');
+      open.disabled = true;
+      if (spin) spin.click();
+      var tries = 0;
+      var look = setInterval(function () {
+        tries++;
+        var r = rec();
+        var fresh = r && r.at && (r.at >= t0 - 2000);
+        if (fresh || tries > 14) {
+          clearInterval(look);
+          card.classList.remove('busy');
+          if (fresh) {
+            var win = +r.p > 0;
+            card.appendChild(face(win, r.p, r.c, r.at));
+            requestAnimationFrame(function () { card.classList.add('flip'); });
+          } else {
+            /* not his card flow (returning-visitor mode): show his own panel */
+            var res = pk.querySelector('.pkres');
+            if (res) res.style.setProperty('display', 'block', 'important');
+            card.remove();
+          }
+        }
+      }, 110);
+    };
+  }
+
+  function scan() {
+    var pk = document.querySelector('#pkm .pkp');
+    if (pk) build(pk);
+  }
+  var mo = new MutationObserver(function () { scan(); });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  scan();
 })();
 
 </script>
