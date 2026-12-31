@@ -1999,23 +1999,26 @@ html #app .pv:has(.ntf) .qty{display:none!important}
 .adr-i .dsn-navic{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center}
 .adr-i .dsn-navic svg{width:17px;height:17px}
 
-/* ============ fold-send icon slot on the contact button ============
-   The plane, its trail and the tick sit in the button's own icon tile. His
-   label, card, colour and link are untouched. */
-html .ctc .cti{position:relative;overflow:visible}
-html .ctc .cti .sk{position:relative;z-index:1}
-html .ctc .cti .ds-fs{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2}
-html .ctc .cti .ds-fs-p,html .ctc .cti .ds-fs-c{grid-area:1/1;width:26px;height:26px;color:#1D9E52}
-html .ctc .cti .ds-fs-p{opacity:0}
+/* ============ the contact rows become the reference send button ============
+   Matte dark pill, radius 15, white label, thin white outlined plane on the
+   leading edge. His markup, hrefs and targets are untouched; only the skin
+   and the icon slot are ours. */
+html .ctc{gap:12px}
+html .ctc .cti{
+  background:#242426!important;color:#FAFAFA!important;border:0!important;
+  border-radius:15px!important;min-height:50px;padding:12px 20px!important;
+  font-size:15px!important;font-weight:600!important;letter-spacing:0;
+  justify-content:center;gap:10px;position:relative;overflow:visible;
+  transition:background .18s ease,transform .18s ease;
+}
+html .ctc .cti:active{transform:scale(.985)}
+html .ctc .cti .sk{display:none!important}
+html .ctc .cti small{display:none!important}
+html .ctc .cti .ds-fs{position:relative;flex:0 0 26px;width:26px;height:26px;display:grid;place-items:center;pointer-events:none}
+html .ctc .cti .ds-fs-p,html .ctc .cti .ds-fs-c{grid-area:1/1;width:26px;height:26px;color:#FAFAFA}
+html .ctc .cti .ds-fs-p{opacity:1}
 html .ctc .cti .ds-fs-c{opacity:0}
-html .ctc .cti .ds-fs-t{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;
-  color:#1D9E52;opacity:0;transform-origin:50% 50%}
-html .ctc .cti .ds-fs-wb{transform-box:view-box;transform-origin:29px 3px}
-html .ctc .cti .sk>svg,html .ctc .cti .sk>img{transition:opacity .18s ease}
-html .ctc .cti[data-dsfs="run"] .sk>svg,html .ctc .cti[data-dsfs="run"] .sk>img{opacity:0}
-
-/* the WhatsApp card's icon is the official mark, so it needs a box */
-html .ctc .cti .sk .ds-walogo{width:26px;height:26px;display:block;margin:auto}
+html .ctc .cti .ds-fs-t{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;color:#FAFAFA;opacity:0;transform-origin:50% 50%}
 
 </style>
 <style id="ds-admin">
@@ -4336,105 +4339,79 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   }, true);
 })();
 
-/* ============ fold-send on the contact button ============
-   Reference: reactbits.dev/micro/fold-send - the paper plane folds, then flies
-   off, the button confirms, then it resets. Here it runs on his WhatsApp
-   contact button (.cti with a wa.me link): same wording, same place, same
-   colour, same destination. Only the icon and the motion are ours. Touch and
-   mouse both trigger it; with reduced motion the icon simply swaps to the tick
-   and back. */
+/* ============ fold-send on the contact rows ============
+   Reference: reactbits.dev/micro/fold-send. Matte dark pill, thin white
+   outlined plane with its crease line, white label. On tap the plane folds on
+   its crease, flies off, the tick lands, and only then does the row's own
+   destination open. His hrefs, targets and rels are untouched. */
 (function () {
   var FOLD = 480, FLY = 570, RESET = 1700, TICK_HOLD = 200;
   var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var PLANE = '<svg class="ds-fs-p" viewBox="0 0 32 32" aria-hidden="true">' +
-    '<path class="ds-fs-wa" d="M3.5 11 L29 3 L16.2 17.2 Z" fill="currentColor"/>' +
-    '<path class="ds-fs-wb" d="M29 3 L16.2 17.2 L21.6 29 Z" fill="currentColor" fill-opacity=".52"/>' +
-    '<path class="ds-fs-wc" d="M3.5 11 L16.2 17.2 L12.6 24.5 Z" fill="currentColor" fill-opacity=".28"/></svg>';
+  /* the reference's own plane geometry, stroke only */
+  var PLANE = '<svg class="ds-fs-p" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M4 12 Q2 11 4 10.4 L26 3.8 Q29 3 28 6 L21 28 Q20.4 30 19.3 28 L14 18 Q13.8 17.5 13.2 17.2 Z"/>' +
+    '<path d="M14 18 L27.5 4.5"/>' +
+    '</svg>';
   var TRAIL = '<svg class="ds-fs-t" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">' +
     '<path d="M-6 17 Q55 14 148 -114" fill="none" stroke-width="2"/>' +
     '<path d="M2 23 Q45 22 103 -42" fill="none" stroke-width="1.4"/></svg>';
-  var CHECK = '<svg class="ds-fs-c" viewBox="0 0 32 32" fill="none" stroke="#2E7D5B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 16.5 L12.5 23.5 L26.5 9" fill="none"/></svg>';
+  var CHECK = '<svg class="ds-fs-c" viewBox="0 0 32 32" fill="none" stroke="#8CD8B6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 16.5 L12.5 23.5 L26.5 9" fill="none"/></svg>';
 
-  /* the WhatsApp mark, taken from the official logo file (Wikimedia's
-     WhatsApp.svg, which carries WhatsApp's own artwork), bubble + phone. */
-  var WALOGO = '<svg class="ds-walogo" viewBox="0 0 175.216 175.552" aria-hidden="true"><path fill="#25D366" d="M87.184 25.227c-33.733 0-61.166 27.423-61.178 61.13a60.98 60.98 0 0 0 9.349 32.535l1.455 2.313-6.179 22.558 23.146-6.069 2.235 1.324c9.387 5.571 20.15 8.517 31.126 8.523h.023c33.707 0 61.14-27.426 61.153-61.135a60.75 60.75 0 0 0-17.895-43.251 60.75 60.75 0 0 0-43.235-17.928z"/><path fill="#FFFFFF" d="M68.772 55.603c-1.378-3.061-2.828-3.123-4.137-3.176l-3.524-.043c-1.226 0-3.218.46-4.902 2.3s-6.435 6.287-6.435 15.332 6.588 17.785 7.506 19.013 12.718 20.381 31.405 27.75c15.529 6.124 18.689 4.906 22.061 4.6s10.877-4.447 12.408-8.74 1.532-7.971 1.073-8.74-1.685-1.226-3.525-2.146-10.877-5.367-12.562-5.981-2.91-.919-4.137.921-4.746 5.979-5.819 7.206-2.144 1.381-3.984.462-7.76-2.861-14.784-9.124c-5.465-4.873-9.154-10.891-10.228-12.73s-.114-2.835.808-3.751c.825-.824 1.838-2.147 2.759-3.22s1.224-1.84 1.836-3.065.307-2.301-.153-3.22-4.032-10.011-5.666-13.647"/></svg>';
   function A(el, kf, opt) { if (window.DSM && window.DSM.animate) { try { window.DSM.animate(el, kf, opt); } catch (e) {} } }
 
   function mount(btn) {
     if (!btn || btn.getAttribute('data-dsfs')) return;
-    btn.setAttribute('data-dsfs', 'ready');
-    var host = btn.querySelector('.sk') || btn;
-    var glyph = host.querySelector('svg,img');
-    if (glyph && WALOGO) { host.innerHTML = WALOGO; }
     var tile = document.createElement('span');
     tile.className = 'ds-fs';
     tile.innerHTML = PLANE + TRAIL + CHECK;
-    host.appendChild(tile);
+    var label = btn.lastElementChild;
+    btn.insertBefore(tile, label || null);
+    btn.setAttribute('data-dsfs', 'ready');
   }
 
   function run(btn) {
     if (!btn || btn.getAttribute('data-dsfs') !== 'ready') return;
     btn.setAttribute('data-dsfs', 'run');
     btn.setAttribute('data-dsfs-at', String(Date.now()));
-    var p = btn.querySelector('.ds-fs-p'), t = btn.querySelector('.ds-fs-t'),
-      c = btn.querySelector('.ds-fs-c'), wb = btn.querySelector('.ds-fs-wb');
+    var p = btn.querySelector('.ds-fs-p'), t = btn.querySelector('.ds-fs-t'), c = btn.querySelector('.ds-fs-c');
     if (!p) return;
-    p.style.opacity = '1';
     function reset() {
       if (!p || !c) return;
-      p.style.opacity = '0'; p.style.transform = ''; if (t) t.style.opacity = '0';
+      p.style.opacity = '1'; p.style.transform = '';
+      if (t) t.style.opacity = '0';
       c.style.opacity = '0'; c.style.transform = '';
       btn.setAttribute('data-dsfs', 'ready');
+      btn.removeAttribute('data-dsfs-go');
     }
-    if (RM) {
-      p.style.opacity = '0'; c.style.opacity = '1';
-      setTimeout(reset, 1200);
-      return;
-    }
-    /* fold: the plane tips back on its crease and the lower wing lifts */
+    if (RM) { p.style.opacity = '0'; c.style.opacity = '1'; setTimeout(reset, 1200); return; }
+    p.style.opacity = '1';
     A(p, { transform: ['rotate(0deg) rotateX(0deg) scale(1)', 'rotate(-16deg) rotateX(58deg) scale(.86)',
                       'rotate(-4deg) rotateX(-10deg) scale(1.02)', 'rotate(0deg) rotateX(0deg) scale(1)'] },
       { duration: FOLD / 1000, times: [0, 0.45, 0.8, 1], ease: 'easeInOut' });
-    if (wb) A(wb, { transform: ['rotate3d(13,-14,0,0deg)', 'rotate3d(13,-14,0,26deg)', 'rotate3d(13,-14,0,0deg)'] },
-      { duration: FOLD / 1000, times: [0, 0.5, 1], ease: 'easeInOut' });
-    /* flight */
     setTimeout(function () {
       if (t) A(t, { opacity: [0, 0.55, 0.3, 0], transform: ['scale(.55)', 'scale(1)', 'scale(1.5)', 'scale(1.9)'] },
         { duration: FLY / 1000, times: [0, 0.35, 0.7, 1], ease: 'easeIn' });
-      A(p, {
-        transform: ['translate(0px,0px) rotate(0deg) scale(1)', 'translate(-5px,2px) rotate(6deg) scale(.94)',
+      A(p, { transform: ['translate(0px,0px) rotate(0deg) scale(1)', 'translate(-5px,2px) rotate(6deg) scale(.94)',
           'translate(7px,-6px) rotate(-6deg) scale(1.06)', 'translate(26px,-43px) rotate(-23deg) scale(.94)',
-          'translate(44px,-124px) rotate(-43deg) scale(.55)'],
-        opacity: [1, 1, 1, 0.92, 0]
-      }, { duration: FLY / 1000, times: [0, 0.18, 0.46, 0.74, 1], ease: 'easeIn' });
+          'translate(44px,-124px) rotate(-43deg) scale(.55)'], opacity: [1, 1, 1, 0.92, 0] },
+        { duration: FLY / 1000, times: [0, 0.18, 0.46, 0.74, 1], ease: 'easeIn' });
     }, FOLD);
-    /* confirm, then reset */
     setTimeout(function () {
       if (p) p.style.opacity = '0';
-      if (c) {
-        c.style.opacity = '1';
-        A(c, { transform: ['scale(.6)', 'scale(1)'], opacity: [0, 1] }, { duration: 0.28, ease: 'easeOut' });
-      }
+      if (c) { c.style.opacity = '1'; A(c, { transform: ['scale(.6)', 'scale(1)'], opacity: [0, 1] }, { duration: 0.28, ease: 'easeOut' }); }
     }, FOLD + FLY);
-    setTimeout(reset, FOLD + FLY + RESET);
+    setTimeout(reset, FOLD + FLY + RESET + TICK_HOLD);
   }
 
-  function scan() {
-    document.querySelectorAll('.ctc .cti').forEach(function (a) {
-      var h = a.getAttribute('href') || '';
-      if (/wa\.me|whatsapp/i.test(h)) mount(a);
-    });
-  }
-  /* the link waits for the effect: the click is held until the plane has
-     landed on the tick, then the destination opens. Same href, same new tab,
-     same rel. Any other card on the page is untouched. */
   function go(href) {
     var w = null;
     try { w = window.open(href, '_blank'); } catch (e) {}
     if (w) { try { w.opener = null; } catch (e) {} return; }
-    /* popup blocked: land on the same destination in this tab */
     try { window.location.href = href; } catch (e) {}
   }
+
+  function scan() { document.querySelectorAll('.ctc .cti').forEach(mount); }
+
   document.addEventListener('pointerdown', function (e) {
     var a = e.target && e.target.closest && e.target.closest('.ctc .cti');
     if (a) run(a);
@@ -4442,7 +4419,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('.ctc .cti');
     if (!a || a.getAttribute('data-dsfs') === null) return;
-    if (RM) return; /* reduced motion: navigate at once, no hold, no effect */
+    if (RM) return;
     e.preventDefault();
     if (a.getAttribute('data-dsfs') !== 'run') run(a);
     if (a.getAttribute('data-dsfs-go')) return;
