@@ -1003,6 +1003,251 @@ html body .hero2,html body .hero2.hasv,html body:not(.ed) .hero2,html body .hero
   background-repeat:no-repeat,no-repeat!important;
 }
 
+/* ============================================================
+   PREMIUM PASS (visual only)
+   Cart, price typography, skeletons, page transitions, sheen.
+   ============================================================ */
+
+/* ---------- number & price typography ---------- */
+html body{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+.pp,.price,.sum b,.tt span:last-child,.it b,.pv .pr,.pold,.pcut,.sob,.bdg,.annc{
+  font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em;
+}
+html .pp,html .it b{font-family:Cairo,sans-serif;font-weight:900;font-size:17px;letter-spacing:0}
+html .pp s,html .it b s,html .pold{font-weight:600;font-size:.82em;opacity:.6}
+html .pp em,html .pcut{font-size:10.5px;font-weight:800;letter-spacing:.02em;vertical-align:2px}
+html .sum b{font-weight:900;font-size:15px}
+html .tt span:last-child{font-weight:900;font-size:24px;letter-spacing:-.02em;color:var(--ds-copper-2)}
+
+/* ---------- cart layout ---------- */
+html .cl{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:28px;align-items:start}
+html .cl>div:first-child{display:grid;gap:12px;min-width:0}
+html .it{
+  grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;
+  background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:18px;
+  padding:12px;transition:border-color .25s var(--ds-ease),box-shadow .25s var(--ds-ease),transform .25s var(--ds-ease);
+}
+html .it:hover{border-color:rgba(180,102,60,.34);box-shadow:0 14px 34px -30px rgba(23,19,15,.55)}
+html .it>img{
+  width:96px;height:112px;border-radius:12px;object-fit:cover;background:var(--ds-surface-2);
+  display:block;
+}
+html .it h4{font-family:Cairo,sans-serif;font-weight:800;font-size:15px;color:var(--ds-cream);margin:0 0 4px;line-height:1.35}
+html .it .mu{font-size:12.5px;color:var(--ds-muted);line-height:1.6}
+html .it .bd{background:var(--ds-copper-dim);color:var(--ds-copper-2);border:1px solid rgba(180,102,60,.28);border-radius:6px;font-size:10.5px;font-weight:800;padding:2px 6px;margin-inline-end:6px}
+html .it .ctl{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+html .it .qty{
+  display:inline-flex;align-items:center;gap:2px;border:1px solid var(--ds-line-2);
+  border-radius:999px;background:var(--ds-surface-2);padding:3px;direction:ltr;
+}
+html .it .qty button{
+  width:30px;height:30px;border-radius:999px;border:0;background:var(--ds-surface);
+  color:var(--ds-cream);font-size:16px;line-height:1;display:grid;place-items:center;
+  cursor:pointer;transition:background .2s,color .2s;
+}
+html .it .qty button:hover{background:var(--ds-cream);color:#fff}
+html .it .qty span{min-width:26px;text-align:center;font-weight:800;font-size:14px;color:var(--ds-cream)}
+html .it .rm{
+  background:none;border:0;color:var(--ds-muted);font-size:11.5px;font-weight:700;
+  padding:2px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(23,19,15,.25);
+}
+html .it .rm:hover{color:#B4442F;text-decoration-color:currentColor}
+
+/* summary panel */
+html .sum{
+  position:sticky;top:82px;
+  background:var(--ds-ink-2);border:1px solid var(--ds-line);border-radius:22px;
+  padding:22px 20px 20px;
+}
+html .sum>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;font-size:13.5px;color:var(--ds-muted)}
+html .sum>div b{color:var(--ds-cream)}
+html .sum .tt{
+  margin-top:6px;padding-top:14px;border-top:1px solid var(--ds-line-2);
+  font-size:13px;font-weight:800;color:var(--ds-cream);align-items:center;
+}
+html .sum .btn.full{margin-top:16px;padding:1.05em 1.2em;font-size:15.5px;border-radius:14px;box-shadow:0 16px 34px -22px rgba(23,19,15,.7)}
+html .sum .btn.full:active{transform:scale(.99)}
+html .sum::after{
+  content:"الدفع عند الاستلام متاح · شحن لكل المحافظات · استبدال خلال 14 يوم";
+  display:block;margin-top:14px;padding-top:12px;border-top:1px dashed var(--ds-line);
+  font-size:11px;line-height:1.8;color:var(--ds-muted);text-align:center;
+}
+
+/* free-shipping meter (renders only when the store has a threshold) */
+html .fsb{
+  background:linear-gradient(135deg,rgba(180,102,60,.10),rgba(180,102,60,.03));
+  border:1px solid rgba(180,102,60,.26);border-radius:16px;padding:14px 16px 12px;margin:0 0 16px;
+}
+html .fsb-t{font-size:12.5px;font-weight:700;color:var(--ds-cream-2);margin-bottom:10px}
+html .fsb-t b{color:var(--ds-copper-2);font-weight:900;font-size:13.5px}
+html .fsb-r{height:6px;border-radius:99px;background:rgba(23,19,15,.10);overflow:hidden;position:relative}
+html .fsb-r i{
+  display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--ds-copper),var(--ds-copper-2));
+  transition:width .7s var(--ds-ease);
+  position:relative;overflow:hidden;
+}
+html .fsb-r i::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);
+  animation:dsShine 2.6s linear infinite;
+}
+@keyframes dsShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+/* empty cart */
+html .empty{
+  background:var(--ds-ink-2);border:1px solid var(--ds-line);border-radius:24px;
+  padding:56px 24px;text-align:center;display:grid;gap:10px;place-items:center;
+}
+html .empty h2{font-family:Cairo,sans-serif;font-weight:900;font-size:22px;color:var(--ds-cream);margin:0}
+html .empty .btn{margin-top:8px}
+
+/* upsell rail */
+html .upw{margin-top:34px}
+html .upc{border-radius:16px;overflow:hidden;background:var(--ds-surface-2)}
+
+/* ---------- product image treatment ---------- */
+html .grid .card .ph{position:relative;isolation:isolate}
+html .grid .card .ph::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.42) 48%,transparent 66%);
+  transform:translateX(-60%);transition:opacity .3s;
+}
+@media(hover:hover){
+  html .grid .card:hover .ph::before{opacity:1;animation:dsSheen .85s var(--ds-ease) forwards}
+}
+@keyframes dsSheen{to{transform:translateX(60%)}}
+html .grid .card .ph img{will-change:transform}
+html .grid .card .ci h3{font-weight:800;letter-spacing:-.005em}
+
+/* ---------- skeletons ---------- */
+.ds-skel{display:grid;gap:10px}
+.ds-skel i,.ds-skel b{
+  display:block;border-radius:16px;
+  background:linear-gradient(100deg,#F1EBE1 30%,#FAF6F0 48%,#F1EBE1 66%);
+  background-size:220% 100%;animation:dsSkel 1.5s ease-in-out infinite;
+}
+.ds-skel i{aspect-ratio:4/5}
+.ds-skel b{height:12px;border-radius:6px;width:78%}
+.ds-skel b+b{width:44%;margin-top:-2px}
+@keyframes dsSkel{from{background-position:130% 0}to{background-position:-30% 0}}
+
+/* ---------- page transition ---------- */
+@keyframes dsPageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+html #app.ds-page{animation:dsPageIn .42s var(--ds-ease) both}
+#ds-route-line{
+  position:fixed;top:0;left:0;height:2px;width:0;z-index:2147483100;pointer-events:none;
+  background:linear-gradient(90deg,var(--ds-copper),var(--ds-copper-2));
+  opacity:0;transition:width .35s var(--ds-ease),opacity .25s;
+}
+#ds-route-line.on{opacity:1}
+
+/* ---------- glass refinement ---------- */
+header.top{
+  background:rgba(255,255,255,.82);
+  box-shadow:inset 0 -1px 0 rgba(23,19,15,.06),0 10px 30px -26px rgba(23,19,15,.5);
+}
+html .bb,html .stk{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 -10px 30px -26px rgba(23,19,15,.5)}
+
+/* ---------- small screens: cart ---------- */
+@media(max-width:800px){
+  html .cl{grid-template-columns:1fr;gap:16px}
+  html .sum{position:static;padding:18px 16px 16px;border-radius:20px}
+  html .it{grid-template-columns:78px minmax(0,1fr);gap:12px;padding:10px;border-radius:16px}
+  html .it>img{width:78px;height:96px;border-radius:10px}
+  html .it .ctl{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;margin-top:2px}
+  html .it h4{font-size:14px}
+  html .pp{font-size:15.5px}
+  html .tt span:last-child{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+  html .fsb-r i::after{animation:none}
+  .ds-skel i,.ds-skel b{animation:none}
+  html #app.ds-page{animation:none}
+  html .grid .card .ph::before{display:none}
+}
+
+/* ---------- slide-out cart drawer ---------- */
+#ds-cart{position:fixed;inset:0;z-index:2147483000;display:flex;justify-content:flex-start;align-items:stretch;direction:ltr;pointer-events:none}
+#ds-cart .ds-dw-bg{
+  position:absolute;inset:0;background:rgba(23,19,15,.42);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  opacity:0;transition:opacity .32s var(--ds-ease);
+}
+#ds-cart .ds-dw-panel{
+  position:relative;direction:rtl;margin-right:auto;width:min(420px,92vw);height:100%;display:flex;flex-direction:column;
+  background:var(--ds-surface);border-inline-end:1px solid var(--ds-line);
+  box-shadow:0 0 80px -30px rgba(23,19,15,.55);
+  padding-top:env(safe-area-inset-top,0px);
+  clip-path:circle(0px at var(--ds-ox,100%) var(--ds-oy,0px));
+  transition:clip-path .42s cubic-bezier(.22,.8,.24,1);
+  will-change:clip-path;
+}
+#ds-cart .ds-dw-panel>*{
+  opacity:0;transform:translateY(10px);
+  transition:opacity .3s var(--ds-ease),transform .38s var(--ds-ease);
+}
+#ds-cart.on{pointer-events:auto}
+#ds-cart.on .ds-dw-bg{opacity:1}
+#ds-cart.on .ds-dw-panel{clip-path:circle(var(--ds-r,150vmax) at var(--ds-ox,100%) var(--ds-oy,0px))}
+#ds-cart.on .ds-dw-panel>*{opacity:1;transform:none;transition-delay:.14s}
+.ds-dw-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:18px 18px 14px;border-bottom:1px solid var(--ds-line);
+}
+.ds-dw-hd h3{font-family:Cairo,sans-serif;font-weight:900;font-size:18px;color:var(--ds-cream);margin:0;display:flex;align-items:baseline;gap:8px}
+.ds-dw-hd h3 span{font-size:11.5px;font-weight:700;color:var(--ds-copper-2);background:var(--ds-copper-dim);border:1px solid rgba(180,102,60,.24);border-radius:999px;padding:2px 8px}
+.ds-dw-x{
+  width:34px;height:34px;border-radius:999px;border:1px solid var(--ds-line-2);background:transparent;
+  color:var(--ds-cream);font-size:14px;display:grid;place-items:center;cursor:pointer;
+}
+.ds-dw-x:hover{background:var(--ds-surface-2)}
+.ds-dw-list{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 14px 6px;display:grid;gap:10px;align-content:start}
+.ds-di{
+  display:grid;grid-template-columns:72px minmax(0,1fr) 26px;gap:12px;align-items:start;
+  border:1px solid var(--ds-line);border-radius:16px;padding:10px;background:var(--ds-surface);
+}
+.ds-di>img{width:72px;height:88px;border-radius:10px;object-fit:cover;background:var(--ds-surface-2);display:block}
+.ds-di h4{font-family:Cairo,sans-serif;font-weight:800;font-size:13.5px;color:var(--ds-cream);margin:0 0 3px;line-height:1.35}
+.ds-di p{font-size:11.5px;color:var(--ds-muted);margin:0 0 8px;line-height:1.5}
+.ds-di .ds-di-r{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ds-di .qty{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--ds-line-2);border-radius:999px;background:var(--ds-surface-2);padding:2px;direction:ltr}
+.ds-di .qty button{width:26px;height:26px;border-radius:999px;border:0;background:var(--ds-surface);color:var(--ds-cream);font-size:14px;display:grid;place-items:center;cursor:pointer}
+.ds-di .qty button:hover{background:var(--ds-cream);color:#fff}
+.ds-di .qty span{min-width:22px;text-align:center;font-weight:800;font-size:12.5px}
+.ds-di b{font-family:Cairo,sans-serif;font-weight:900;font-size:13.5px;color:var(--ds-cream);white-space:nowrap}
+.ds-di-x{
+  width:24px;height:24px;border-radius:999px;border:1px solid var(--ds-line);background:transparent;
+  color:var(--ds-muted);font-size:11px;display:grid;place-items:center;cursor:pointer;line-height:1;
+}
+.ds-di-x:hover{color:#B4442F;border-color:rgba(180,68,47,.4)}
+.ds-dw-ft{border-top:1px solid var(--ds-line);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--ds-surface)}
+.ds-dw-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+.ds-dw-line span{font-size:12.5px;color:var(--ds-muted)}
+.ds-dw-line b{font-family:Cairo,sans-serif;font-weight:900;font-size:21px;color:var(--ds-cream);letter-spacing:-.02em}
+.ds-dw-note{font-size:10.5px;color:var(--ds-muted);margin:0 0 12px;line-height:1.7}
+.ds-dw-ft .btn.full{border-radius:14px;padding:1em 1.2em;font-size:15px;box-shadow:0 16px 34px -22px rgba(23,19,15,.7)}
+.ds-dw-all{display:block;text-align:center;margin-top:10px;font-size:11.5px;font-weight:700;color:var(--ds-muted);text-decoration:underline;text-underline-offset:3px}
+.ds-dw-empty{padding:48px 20px;text-align:center;display:grid;gap:10px;place-items:center}
+.ds-dw-empty p{margin:0;font-weight:800;color:var(--ds-cream);font-size:15px}
+html.ds-lock{overflow:hidden}
+@media(prefers-reduced-motion:reduce){
+  #ds-cart .ds-dw-panel{transition:none;clip-path:none}
+  #ds-cart .ds-dw-panel>*{transition:none;opacity:1;transform:none}
+  #ds-cart .ds-dw-bg{transition:none}
+}
+
+/* bidi fixes for latin/number chips inside rtl text */
+html .pcut,html .it .bd,html .ds-di .qty span,html .sum b,html .ds-dw-line b{direction:ltr;unicode-bidi:isolate}
+html .pcut{display:inline-block;line-height:1.5}
+
+/* the new drawer replaces the old mini-cart sheet while it is open */
+html.ds-lock #sc{display:none!important}
+
+/* colour swatches: the overlapping stack must stay inside the card (it used to spill past the edge) */
+html .grid .card .dts{display:flex;flex-wrap:wrap;gap:5px;padding:0;margin-bottom:8px;min-height:16px;justify-content:flex-start;overflow:hidden;max-width:100%}
+html .grid .card .dts i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(23,19,15,.18);box-shadow:none;margin:0;flex:0 0 auto}
+
 </style>
 </head><body>
 <div id="annb" class="annb" hidden></div>
@@ -1758,10 +2003,218 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   function later() { clearTimeout(t); t = setTimeout(function () { aurora(); heroVideo(); }, 80); }
   try { new MutationObserver(later).observe(app, { childList: true, subtree: true }); } catch (e) {}
   window.addEventListener('hashchange', later);
+  /* ============================================================
+     A · reveal, page transition, skeletons
+     B · slide-out cart drawer (reads the same cart, same handlers)
+     ============================================================ */
+
+  /* reveal on scroll */
+  var rev = null;
+  function revealAll() {
+    var els = app.querySelectorAll('.grid .card:not(.ds-rev), .fx-c:not(.ds-rev), .hw2:not(.ds-rev), .upc:not(.ds-rev)');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      e.classList.add('ds-rev');
+      var d = Math.min(i, 8) * 45;
+      if (d) e.style.transitionDelay = d + 'ms';
+      if (rev) rev.observe(e); else e.classList.add('ds-in');
+    }
+  }
+  try {
+    if ('IntersectionObserver' in window && !RM) {
+      rev = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          en.target.classList.add('ds-in');
+          rev.unobserve(en.target);
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    }
+  } catch (e) { rev = null; }
+
+  /* route progress line + page fade */
+  var line = document.createElement('div');
+  line.id = 'ds-route-line';
+  document.body.appendChild(line);
+  function pageIn() {
+    if (RM) return;
+    try {
+      app.classList.remove('ds-page');
+      void app.offsetWidth;
+      app.classList.add('ds-page');
+    } catch (e) {}
+    line.classList.add('on'); line.style.width = '68%';
+    setTimeout(function () { line.style.width = '100%'; }, 240);
+    setTimeout(function () { line.classList.remove('on'); line.style.width = '0'; }, 600);
+  }
+
+  /* skeleton cards while the grid is empty */
+  var skelT = 0;
+  function skeletons() {
+    clearTimeout(skelT);
+    skelT = setTimeout(function () {
+      var g = app.querySelector('.grid');
+      if (!g || g.querySelector('.card')) return;
+      if (g.querySelector('.ds-skel')) return;
+      var n = window.innerWidth < 700 ? 4 : 8, h = '';
+      for (var i = 0; i < n; i++) h += '<div class="ds-skel" aria-hidden="true"><i></i><b></b><b></b></div>';
+      g.insertAdjacentHTML('afterbegin', h);
+      var stop = setInterval(function () {
+        if (g.querySelector('.card') || !g.isConnected) {
+          clearInterval(stop);
+          var s = g.querySelectorAll('.ds-skel');
+          for (var j = 0; j < s.length; j++) s[j].remove();
+        }
+      }, 200);
+    }, 150);
+  }
+
+  /* ---------------- cart drawer ---------------- */
+  var drawer = null, open = false;
+  function esc2(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function money(n) { try { return fmt(n); } catch (e) { return n + ' ج.م'; } }
+  function cartState() {
+    var st = { list: [], n: 0, sub: 0, free: 0 };
+    try { st.list = (cart || []).slice(); } catch (e) {}
+    try { st.n = st.list.reduce(function (a, i) { return a + (+i.q || 0); }, 0); } catch (e) {}
+    try { st.sub = (typeof totals === 'function' ? (totals().sub || 0) : 0); } catch (e) {}
+    if (!st.sub) { try { st.sub = st.list.reduce(function (a, i) { return a + lt(i); }, 0); } catch (e) {} }
+    try { st.free = +FREE || 0; } catch (e) {}
+    return st;
+  }
+  function itemHTML(i) {
+    var name = '', col = '', img = '', line = 0;
+    try { var p = byId[i.pid]; name = p.name; col = p.colors[i.c].n; img = (i.custom && i.custom.thumb) ? i.custom.thumb : IMG[first(p, i.c)]; } catch (e) {}
+    try { line = lt(i); } catch (e) { line = (+i.price || 0) * (+i.q || 0); }
+    return '<div class="ds-di">' +
+      '<img src="' + esc2(img) + '" alt="" loading="lazy">' +
+      '<div><h4 dir="ltr">' + esc2(name) + '</h4><p>' + esc2(col) + ' · مقاس ' + esc2(i.s) + '</p>' +
+        '<div class="ds-di-r">' +
+          '<div class="qty"><button type="button" data-act="cq" data-id="' + esc2(i.k) + '" data-k="-1" aria-label="تقليل">−</button>' +
+          '<span>' + (+i.q || 0) + '</span>' +
+          '<button type="button" data-act="cq" data-id="' + esc2(i.k) + '" data-k="1" aria-label="زيادة">+</button></div>' +
+          '<b>' + money(line) + '</b>' +
+        '</div></div>' +
+      '<button type="button" class="ds-di-x" data-act="cr" data-id="' + esc2(i.k) + '" aria-label="حذف">✕</button>' +
+      '</div>';
+  }
+  function renderDrawer() {
+    if (!drawer) return;
+    var st = cartState();
+    var list = drawer.querySelector('.ds-dw-list'), ft = drawer.querySelector('.ds-dw-ft'), hd = drawer.querySelector('.ds-dw-hd h3 span');
+    if (hd) hd.textContent = st.n + ' قطعة';
+    if (!st.list.length) {
+      list.innerHTML = '<div class="ds-dw-empty"><p>السلة فاضية</p><a class="btn" href="#shop" data-ds-go>تصفح المنتجات</a></div>';
+      ft.style.display = 'none';
+      return;
+    }
+    ft.style.display = '';
+    list.innerHTML = st.list.map(itemHTML).join('');
+    var meter = '';
+    if (st.free > 0) {
+      var pct = Math.max(4, Math.min(100, (st.sub / st.free) * 100));
+      var left = Math.max(0, st.free - st.sub);
+      meter = '<div class="fsb"><div class="fsb-t">' + (left > 0 ? 'فاضل لك <b>' + money(left) + '</b> وشحنك يبقى مجاني' : 'شحنك مجاني') + '</div>' +
+        '<div class="fsb-r"><i style="width:' + pct + '%"></i></div></div>';
+    }
+    ft.innerHTML = meter +
+      '<div class="ds-dw-line"><span>المجموع</span><b>' + money(st.sub) + '</b></div>' +
+      '<p class="ds-dw-note">الشحن يُحسب حسب المحافظة · الدفع عند الاستلام</p>' +
+      '<a class="btn full" href="#checkout" data-ds-go>إتمام الطلب</a>' +
+      '<a class="ds-dw-all" href="#cart" data-ds-go>عرض صفحة السلة</a>';
+  }
+  function bloomOrigin(btn) {
+    try {
+      var panel = drawer.querySelector('.ds-dw-panel');
+      var b = btn || document.querySelector('a.hct[href="#cart"]') || document.querySelector('a[href="#cart"]');
+      if (!b || !panel) return;
+      var r = b.getBoundingClientRect(), p = panel.getBoundingClientRect();
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var pts = [[p.left, p.top], [p.left, p.bottom], [p.right, p.top], [p.right, p.bottom]];
+      var rad = 0;
+      for (var i = 0; i < pts.length; i++) {
+        var dx = pts[i][0] - cx, dy = pts[i][1] - cy;
+        rad = Math.max(rad, Math.sqrt(dx * dx + dy * dy));
+      }
+      panel.style.setProperty('--ds-ox', cx + 'px');
+      panel.style.setProperty('--ds-oy', cy + 'px');
+      panel.style.setProperty('--ds-r', Math.ceil(rad) + 'px');
+    } catch (e) {}
+  }
+  function openDrawer(btn) {
+    if (!drawer) return;
+    bloomOrigin(btn);
+    renderDrawer();
+    drawer.classList.add('on');
+    drawer.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('ds-lock');
+    open = true;
+    if (!window.__dsScGuard) window.__dsScGuard = setInterval(function () {
+      var sc = document.getElementById('sc');
+      if (sc && sc.offsetWidth) { var sx = sc.querySelector('button[data-x]'); if (sx) sx.click(); }
+    }, 250);
+    var x = drawer.querySelector('.ds-dw-x');
+    if (x) try { x.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('on');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('ds-lock');
+    if (window.__dsScGuard) { clearInterval(window.__dsScGuard); window.__dsScGuard = 0; }
+    open = false;
+  }
+  function buildDrawer() {
+    if (drawer) return;
+    drawer = document.createElement('aside');
+    drawer.id = 'ds-cart';
+    drawer.setAttribute('aria-hidden', 'true');
+    drawer.innerHTML = '<div class="ds-dw-bg" data-ds-close></div>' +
+      '<div class="ds-dw-panel" role="dialog" aria-modal="true" aria-label="سلة التسوق">' +
+      '<div class="ds-dw-hd"><h3>سلة التسوق <span>0 قطعة</span></h3><button type="button" class="ds-dw-x" data-ds-close aria-label="إغلاق">✕</button></div>' +
+      '<div class="ds-dw-list"></div><div class="ds-dw-ft"></div></div>';
+    document.body.appendChild(drawer);
+    renderDrawer();
+
+    drawer.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-ds-close]');
+      if (c) { e.preventDefault(); closeDrawer(); return; }
+      var go = e.target.closest('[data-ds-go]');
+      if (go) { closeDrawer(); return; }
+      var act = e.target.closest('[data-act]');
+      if (act) { setTimeout(renderDrawer, 90); setTimeout(renderDrawer, 320); }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) closeDrawer(); });
+    /* open from any page: the header/menu cart links */
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href="#cart"]');
+      if (!a || a.closest('#ds-cart')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var sc = document.getElementById('sc');
+      if (sc && sc.offsetWidth) { var sx = sc.querySelector('button[data-x]'); if (sx) sx.click(); }
+      openDrawer(a);
+    }, true);
+    /* keep the drawer in step with the cart badge */
+    try {
+      var bd = document.getElementById('bdg');
+      if (bd) new MutationObserver(function () { if (open) renderDrawer(); }).observe(bd, { childList: true, characterData: true, subtree: true });
+    } catch (e) {}
+    setInterval(function () { if (open) renderDrawer(); }, 1200);
+  }
+
+  window.addEventListener('hashchange', function () {
+    pageIn(); skeletons(); setTimeout(revealAll, 60); setTimeout(renderDrawer, 80);
+    if (open) closeDrawer();
+  });
+
   setTimeout(heroVideo, 0);
   aurora(); heroVideo();
   setTimeout(aurora, 600); setTimeout(heroVideo, 600);
   setTimeout(heroVideo, 1800);
+  buildDrawer(); pageIn(); skeletons(); revealAll();
+  setTimeout(function () { skeletons(); revealAll(); }, 500);
+  setTimeout(function () { revealAll(); renderDrawer(); }, 1600);
 
   /* cursor glow on cards */
   var raf = 0, last = null;
