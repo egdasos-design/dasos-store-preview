@@ -293,7 +293,7 @@ body.ed{padding-bottom:44vh}
 .pkres{margin-top:12px}.pkm2{font-weight:800;font-size:18px;margin:6px 0}.pkp .mc{background:color-mix(in srgb,var(--pr) 12%,var(--sf));padding:8px 12px;border-radius:12px;margin:8px 0}
 @media(prefers-reduced-motion:reduce){.pkc{animation:none}}
 .annb{background:var(--tx);color:var(--bg);text-align:center;padding:9px 16px;font-weight:700;font-size:14px;line-height:1.5}.annb #annm{display:inline-block;transition:opacity .3s,transform .3s}.annb #annm.fo{opacity:0;transform:translateY(-6px)}.annc{display:inline-block;margin-inline-start:10px;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--bg) 18%,transparent)}.annc b{font-variant-numeric:tabular-nums}
-#fwa{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 28px rgba(37,211,102,.45);animation:fwp 2.6s ease-in-out infinite}@keyframes fwp{0%,100%{box-shadow:0 10px 28px rgba(37,211,102,.45),0 0 0 0 rgba(37,211,102,.4)}60%{box-shadow:0 10px 28px rgba(37,211,102,.45),0 0 0 16px rgba(37,211,102,0)}}
+@keyframes fwp{0%,100%{box-shadow:0 10px 28px rgba(37,211,102,.45),0 0 0 0 rgba(37,211,102,.4)}60%{box-shadow:0 10px 28px rgba(37,211,102,.45),0 0 0 16px rgba(37,211,102,0)}}
 .fsb{background:var(--sf);border:1px solid var(--ln);border-radius:calc(var(--rd)*.8);padding:12px 14px;margin:0 0 12px}.fsb-t{font-weight:700;margin-bottom:8px}.fsb-r{height:8px;border-radius:99px;background:color-mix(in srgb,var(--tx) 10%,transparent);overflow:hidden}.fsb-r i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pr),color-mix(in srgb,var(--pr) 60%,#fff));transition:width .8s cubic-bezier(.2,.8,.2,1)}.fsb-r.g i{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
 .upw{margin:26px 0 8px}.upw h3{margin:0 0 12px}.upr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.upc{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--tx);border:1px solid var(--ln);border-radius:calc(var(--rd)*.8);background:var(--sf);padding:8px;transition:transform .25s,box-shadow .25s}.upc:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.12)}.upc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:calc(var(--rd)*.6)}.upc b{font-size:13px}.upc span{color:var(--mu);font-size:13px}
 .sob.bd-best{background:#f97316}.sob.bd-new{background:#111}.sob.bd-last{background:#dc2626}.sob.bd-off{background:#16a34a}.sobi{position:static;display:inline-block}
@@ -915,9 +915,9 @@ input[type=radio]{accent-color:var(--ds-copper)}
 .stk-d svg{stroke:var(--ds-copper-2)}
 
 /* ---------- floating whatsapp ---------- */
-#fwa{background:#1B2621;border:1px solid rgba(37,211,102,.32);box-shadow:0 12px 30px rgba(0,0,0,.5);animation:none}
-#fwa svg{color:#25D366}
-#fwa:hover{background:#22302A}
+
+
+
 
 /* ---------- toasts, sheets, popups ---------- */
 #toast{background:#171310;color:#fff;border-radius:999px;font-weight:800;box-shadow:0 16px 40px rgba(0,0,0,.5)}
@@ -2586,7 +2586,7 @@ function annRender(){const b=$('#annb');if(!b)return;const m=MK().ann,hide=LOG||
 b.hidden=false;b.innerHTML=`${msgs.length?`<div class="mqv" dir="ltr"><div class="mqt">${Array(2).fill(`<div>${Array(4).fill(msgs).flat().map(x=>`<span dir="auto">${esc(x)}</span><i>✦</i>`).join('')}</div>`).join('')}</div></div>`:''}${cd?` <span class="annc">${esc(m.endLabel||'')} <b id="annc" dir="ltr"></b></span>`:''}`;
 const tick=()=>{const l=end-Date.now(),c=$('#annc');if(!c)return;if(l<=0){annRender();return}const h=Math.floor(l/36e5),mi=Math.floor(l%36e5/6e4),sc=Math.floor(l%6e4/1e3);c.textContent=(h>=24?Math.floor(h/24)+'d ':'')+String(h%24).padStart(2,'0')+':'+String(mi).padStart(2,'0')+':'+String(sc).padStart(2,'0')};tick();let n=0;ANN_T=setInterval(()=>{tick();if(++n%5===0&&msgs.length>1){ANN_I++;const e=$('#annm');if(e){e.classList.add('fo');setTimeout(()=>{e.textContent=msgs[ANN_I%msgs.length];e.classList.remove('fo')},300)}}},1000)}
 /* زرار واتساب عائم */
-function fwaRender(){let a=$('#fwa');const m=MK().wa;if(LOG||!WA||!m.on||/^#(admin|edit|login|checkout)/.test(location.hash)){if(a)a.remove();return}if(!a){a=document.createElement('a');a.id='fwa';a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','واتساب');a.innerHTML='<svg data-dsmark="wa" width="30" height="30" viewBox="0 0 175.216 175.552" aria-hidden="true" focusable="false"><path fill="#25D366" d="M87.184 25.227c-33.733 0-61.166 27.423-61.178 61.13a60.98 60.98 0 0 0 9.349 32.535l1.455 2.313-6.179 22.558 23.146-6.069 2.235 1.324c9.387 5.571 20.15 8.517 31.126 8.523h.023c33.707 0 61.14-27.426 61.153-61.135a60.75 60.75 0 0 0-17.895-43.251 60.75 60.75 0 0 0-43.235-17.928z"/><path fill="#fff" fill-rule="evenodd" d="M68.772 55.603c-1.378-3.061-2.828-3.123-4.137-3.176l-3.524-.043c-1.226 0-3.218.46-4.902 2.3s-6.435 6.287-6.435 15.332 6.588 17.785 7.506 19.013 12.718 20.381 31.405 27.75c15.529 6.124 18.689 4.906 22.061 4.6s10.877-4.447 12.408-8.74 1.532-7.971 1.073-8.74-1.685-1.226-3.525-2.146-10.877-5.367-12.562-5.981-2.91-.919-4.137.921-4.746 5.979-5.819 7.206-2.144 1.381-3.984.462-7.76-2.861-14.784-9.124c-5.465-4.873-9.154-10.891-10.228-12.73s-.114-2.835.808-3.751c.825-.824 1.838-2.147 2.759-3.22s1.224-1.84 1.836-3.065.307-2.301-.153-3.22-4.032-10.011-5.666-13.647"/></svg>';document.body.appendChild(a)}const cp=(location.hash.match(/^#(p\d+)$/)||[])[1],pn=cp&&byId[cp]?' (بسأل عن: '+byId[cp].name+')':'';a.href=`https://wa.me/${WA}?text=${encodeURIComponent((m.msg||'')+pn)}`}
+function fwaRender(){}
 function mkTick(){annRender();fwaRender()}
 window.addEventListener('hashchange',mkTick);
 /* شريط الشحن المجاني + الهدية + اشتريه مع */
@@ -4232,8 +4232,8 @@ st.textContent='html.ds-admin-orig #ds-cart,html.ds-admin-orig #ds-route-line{di
 .sk svg[data-dsmark="wa"],.mnsoc svg[data-dsmark="wa"]{width:22px;height:22px}
 .sk svg[data-dsmark="ig"],.mnsoc svg[data-dsmark="ig"]{width:20px;height:20px}
 .sk{display:grid;place-items:center}
-#fwa{display:grid;place-items:center}
-#fwa svg[data-dsmark="wa"]{width:30px;height:30px;display:block}
+
+
 </style>
 
 <script id="ds-tr2">
@@ -4294,18 +4294,6 @@ html[lang="en"] .stk{gap:6px 8px}
 html[lang="en"] .bsw .btn,html[lang="en"] .two .btn{font-size:14px;padding-inline:12px}
 </style>
 
-<style id="ds-fwa-off">
-/* the floating WhatsApp button is gone from the interface: it is never painted,
-   never focusable and never tappable, and his own renderer keeps running untouched. */
-#fwa{display:none !important;visibility:hidden !important;pointer-events:none !important}
-</style>
-<script id="ds-fwa-off-js">
-(function(){
-  function kill(){ var f=document.getElementById('fwa'); if(f&&f.parentNode) f.parentNode.removeChild(f); }
-  kill(); setTimeout(kill,500); setTimeout(kill,1500); setTimeout(kill,4000);
-  addEventListener('hashchange',function(){ setTimeout(kill,150); setTimeout(kill,800); });
-})();
-</script>
 <style id="ds-mnsoc">
 /* side menu: the two social links read as one designed block instead of two
    loose chips. Same official marks, same colours, same links and aria-labels. */
