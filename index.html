@@ -1961,6 +1961,41 @@ html body .dsn-tick{
   display:flex;align-items:center;justify-content:center;
 }
 
+/* sold out: nothing to buy */
+html #app .pv:has(.ntf) [data-act="add"]{display:none!important}
+/* admin: notify requests list */
+#dsn-adm .dsn-adm-p{border:1px solid rgba(124,43,51,.14);border-radius:14px;padding:12px;margin:10px 0;background:#FFFDFC}
+#dsn-adm .dsn-adm-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+#dsn-adm .dsn-adm-h b{font:800 14px/1.4 Cairo,sans-serif;color:#171310}
+#dsn-adm .dsn-adm-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(124,43,51,.10)}
+#dsn-adm .dsn-adm-row.done{opacity:.62}
+#dsn-adm .dsn-adm-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+#dsn-adm .dsn-adm-main b{font:800 13.5px/1.4 Cairo,sans-serif;color:#171310}
+#dsn-adm .dsn-adm-mail{font:500 12px/1.4 Cairo,sans-serif;color:#6E5F60;overflow:hidden;text-overflow:ellipsis}
+#dsn-adm .dsn-adm-date{font:500 11.5px/1.4 Cairo,sans-serif;color:#8A7A7C}
+#dsn-adm .dsn-adm-act{display:flex;gap:6px;flex:0 0 auto}
+#dsn-adm .dsn-cp,#dsn-adm .dsn-ct{
+  border:1px solid rgba(124,43,51,.28);background:#FFFFFF;color:#7C2B33;
+  border-radius:10px;padding:7px 10px;font:700 11.5px/1 Cairo,sans-serif;cursor:pointer;white-space:nowrap;
+}
+#dsn-adm .dsn-ct{background:#7C2B33;color:#FFFFFF;border-color:#7C2B33}
+#dsn-adm .dsn-adm-row.done .dsn-ct{background:#FFFFFF;color:#7C2B33}
+
+/* sold out: no quantity stepper, nothing to buy */
+html #app .pv:has(.ntf) .qb{display:none!important}
+html #app .pv:has(.ntf) :has(+ .qb){display:none!important}
+html #app .pv:has(.ntf) .qty{display:none!important}
+/* phone leads the row in the admin list */
+#dsn-adm .dsn-adm-phone{
+  font:800 15px/1.4 Cairo,sans-serif;color:#7C2B33;text-decoration:none;
+  letter-spacing:.02em;direction:ltr;display:inline-block;margin:1px 0 2px;
+}
+#dsn-adm .dsn-adm-phone:active{opacity:.7}
+#dsn-adm .dsn-adm-mail{font:500 12.5px/1.4 Cairo,sans-serif;color:#6E5F60;overflow:hidden;text-overflow:ellipsis}
+/* the admin tab icon inherits his nav span size */
+.adr-i .dsn-navic{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center}
+.adr-i .dsn-navic svg{width:17px;height:17px}
+
 </style>
 <style id="ds-admin">
 /* ============================================================
@@ -4455,6 +4490,104 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   }
   new MutationObserver(paint).observe(document.documentElement, { childList: true, subtree: true });
   paint();
+})();
+
+/* ============ notify requests: admin list (preview storage) ============ */
+(function () {
+  function read() { try { return JSON.parse(localStorage.getItem('ds_notify') || '{}'); } catch (e) { return {}; } }
+  function write(o) { try { localStorage.setItem('ds_notify', JSON.stringify(o)); } catch (e) {} }
+  function cnt(n) {
+    if (n === 1) return 'طلب واحد';
+    if (n === 2) return 'طلبان';
+    if (n >= 3 && n <= 10) return n + ' طلبات';
+    return n + ' طلب';
+  }
+  function when(ts) {
+    try {
+      var d = new Date(ts), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+      return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' · ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+    } catch (e) { return ''; }
+  }
+
+  function render(box) {
+    var all = read(), ids = Object.keys(all).filter(function (k) { return (all[k] || []).length; });
+    var total = ids.reduce(function (a, k) { return a + all[k].length; }, 0);
+    var head = '<h3 class="h3">طلبات الإشعار (' + total + ')</h3>';
+    if (!total) { box.innerHTML = head + '<p class="mu">مفيش طلبات لسه. لما قطعة تخلص، العميل يسيب اسمه وإيميله ورقمه هنا.</p>'; return; }
+    box.innerHTML = head + ids.map(function (pid) {
+      var p = {}; try { p = byId[pid] || {}; } catch (e) {}
+      var rows = all[pid].map(function (r, i) {
+        return '<div class="dsn-adm-row' + (r.c ? ' done' : '') + '" data-p="' + pid + '" data-i="' + i + '">' +
+          '<div class="dsn-adm-main"><b>' + (r.n || '—') + '</b>' +
+          '<a class="dsn-adm-phone" dir="ltr" href="tel:' + (r.p || '') + '">' + (r.p || '') + '</a>' +
+          '<span class="dsn-adm-mail" dir="ltr">' + (r.e || '') + '</span>' +
+          '<span class="dsn-adm-date">' + when(r.at) + '</span></div>' +
+          '<div class="dsn-adm-act">' +
+            '<button type="button" class="dsn-cp" data-cp="' + (r.p || '') + '">نسخ الرقم</button>' +
+            '<button type="button" class="dsn-ct" data-ct="1">' + (r.c ? 'تم التواصل ✓' : 'علّمه متواصل') + '</button>' +
+          '</div></div>';
+      }).join('');
+      return '<div class="dsn-adm-p"><div class="dsn-adm-h"><b dir="ltr">' + ((p.name) || pid) + '</b><span class="mu">' + cnt(all[pid].length) + '</span></div>' + rows + '</div>';
+    }).join('');
+  }
+
+  var TAB_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+
+  /* his own admin nav (NAVG -> .adr-p, buttons .adr-i with data-a="tab"): add the
+     tab next to his, with the same markup, and render our panel when it is chosen */
+  function tab() {
+    var nav = document.querySelector('.adr-p');
+    if (!nav || nav.querySelector('[data-dsn-tab]')) return;
+    var b = document.createElement('button');
+    b.className = 'adr-i';
+    b.setAttribute('data-dsn-tab', '1');
+    b.setAttribute('data-a', 'tab');
+    b.setAttribute('data-k', 'ntf');
+    b.innerHTML = '<span class="dsn-navic">' + TAB_SVG + '</span>طلبات الإشعار';
+    var foot = nav.querySelector('.adr-f');
+    if (foot) nav.insertBefore(b, foot); else nav.appendChild(b);
+    b.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      nav.querySelectorAll('.adr-i').forEach(function (x) { x.classList.remove('a', 'a2'); });
+      b.classList.add('a');
+      var ab = document.getElementById('ab');
+      if (!ab) return;
+      var old = document.getElementById('dsn-adm');
+      if (old) old.remove();
+      var box = document.createElement('div');
+      box.id = 'dsn-adm'; box.className = 'box';
+      ab.innerHTML = '';
+      ab.appendChild(box);
+      render(box);
+    }, true);
+  }
+
+  function mount() {
+    tab();
+    var ab = document.getElementById('ab');
+    if (!ab || ab.querySelector('#dsn-adm')) return;
+    var box = document.createElement('div');
+    box.id = 'dsn-adm'; box.className = 'box';
+    ab.prepend(box);
+    render(box);
+    box.addEventListener('click', function (e) {
+      var cp = e.target.closest('[data-cp]');
+      if (cp) {
+        try { navigator.clipboard.writeText(cp.getAttribute('data-cp')); } catch (err) {}
+        cp.textContent = 'اتنسخ ✓'; setTimeout(function () { cp.textContent = 'نسخ الرقم'; }, 1400);
+        return;
+      }
+      var ct = e.target.closest('[data-ct]');
+      if (ct) {
+        var row = ct.closest('.dsn-adm-row'); if (!row) return;
+        var all = read(), pid = row.getAttribute('data-p'), i = +row.getAttribute('data-i');
+        if (!all[pid] || !all[pid][i]) return;
+        all[pid][i].c = all[pid][i].c ? 0 : 1; write(all); render(box);
+      }
+    }, true);
+  }
+  new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
+  mount();
 })();
 
 </script>
