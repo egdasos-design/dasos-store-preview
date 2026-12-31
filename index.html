@@ -4297,6 +4297,26 @@ html[lang="en"] .stk button,html[lang="en"] .stk a{font-size:13px !important;whi
 html[lang="en"] .stk{gap:6px 8px}
 html[lang="en"] .bsw .btn,html[lang="en"] .two .btn{font-size:14px;padding-inline:12px}
 </style>
+
+<style id="ds-fwa-clear">
+/* the floating WhatsApp bubble must never sit on a tappable control or a price */
+html body #app .grid,html body #app .cards{padding-bottom:92px}
+</style>
+<script id="ds-fwa-lift">
+(function(){
+  function lift(){
+    var f=document.getElementById('fwa'); if(!f) return;
+    var stk=document.querySelector('.stk'), h=0;
+    if(stk){ var r=stk.getBoundingClientRect(); if(r.height>0 && getComputedStyle(stk).position==='fixed') h=r.height; }
+    f.style.bottom = h ? (h+14)+'px' : '';
+  }
+  var t=null; function soon(){ clearTimeout(t); t=setTimeout(lift,80); }
+  try{ new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  addEventListener('hashchange',function(){ setTimeout(lift,120); setTimeout(lift,700); });
+  addEventListener('resize',soon);
+  lift(); setTimeout(lift,400); setTimeout(lift,1200);
+})();
+</script>
 </body></html>
 
 <script>window.addEventListener("load",()=>setTimeout(annRender,300));setTimeout(annRender,1200)</script>
