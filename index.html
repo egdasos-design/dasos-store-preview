@@ -4341,7 +4341,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
    mouse both trigger it; with reduced motion the icon simply swaps to the tick
    and back. */
 (function () {
-  var FOLD = 480, FLY = 570, RESET = 1700;
+  var FOLD = 480, FLY = 570, RESET = 1700, TICK_HOLD = 200;
   var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var PLANE = '<svg class="ds-fs-p" viewBox="0 0 32 32" aria-hidden="true">' +
     '<path class="ds-fs-wa" d="M3.5 11 L29 3 L16.2 17.2 Z" fill="currentColor"/>' +
@@ -4367,6 +4367,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   function run(btn) {
     if (!btn || btn.getAttribute('data-dsfs') !== 'ready') return;
     btn.setAttribute('data-dsfs', 'run');
+    btn.setAttribute('data-dsfs-at', String(Date.now()));
     var p = btn.querySelector('.ds-fs-p'), t = btn.querySelector('.ds-fs-t'),
       c = btn.querySelector('.ds-fs-c'), wb = btn.querySelector('.ds-fs-wb');
     if (!p) return;
@@ -4416,13 +4417,31 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
       if (/wa\.me|whatsapp/i.test(h)) mount(a);
     });
   }
+  /* the link waits for the effect: the click is held until the plane has
+     landed on the tick, then the destination opens. Same href, same new tab,
+     same rel. Any other card on the page is untouched. */
+  function go(href) {
+    var w = null;
+    try { w = window.open(href, '_blank'); } catch (e) {}
+    if (w) { try { w.opener = null; } catch (e) {} return; }
+    /* popup blocked: land on the same destination in this tab */
+    try { window.location.href = href; } catch (e) {}
+  }
   document.addEventListener('pointerdown', function (e) {
     var a = e.target && e.target.closest && e.target.closest('.ctc .cti');
     if (a) run(a);
   }, true);
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('.ctc .cti');
-    if (a) run(a);
+    if (!a || a.getAttribute('data-dsfs') === null) return;
+    if (RM) return; /* reduced motion: navigate at once, no hold, no effect */
+    e.preventDefault();
+    if (a.getAttribute('data-dsfs') !== 'run') run(a);
+    if (a.getAttribute('data-dsfs-go')) return;
+    a.setAttribute('data-dsfs-go', '1');
+    var at = +(a.getAttribute('data-dsfs-at') || Date.now());
+    var wait = Math.max(0, FOLD + FLY + TICK_HOLD - (Date.now() - at));
+    setTimeout(function () { go(a.getAttribute('href')); }, wait);
   }, true);
   try { new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   scan();
