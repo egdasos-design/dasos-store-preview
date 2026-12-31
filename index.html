@@ -1382,6 +1382,68 @@ html #app .hero2 .hb .btn.o{background:rgba(16,16,18,.42)!important;border:1px s
 html #app .hero2 .hb .btn.o *{color:#F6EFE4!important}
 html #app .hero2 .hb .btn.o:hover{background:rgba(246,239,228,.16)!important;border-color:#F6EFE4!important}
 
+/* ============================================================
+   DISCOUNT WHEEL — same mechanic, reskinned into the site's
+   own language: cream card, hairline, ink type, muted palette.
+   ============================================================ */
+#pkm{background:rgba(23,19,15,.58)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px}
+#pkm .pkp{
+  background:#FBF7F0!important;color:#171310!important;
+  border:1px solid rgba(23,19,15,.12)!important;border-radius:22px!important;
+  box-shadow:0 40px 90px -30px rgba(23,19,15,.55),0 2px 6px rgba(23,19,15,.08)!important;
+  padding:26px 20px 20px!important;max-width:420px;
+}
+#pkm .pkp h2{
+  font-family:Cairo,sans-serif!important;font-weight:900!important;color:#171310!important;
+  font-size:22px!important;line-height:1.35;margin:2px 0 6px!important;text-shadow:none!important;
+}
+#pkm .pkp>p{color:#6b6257!important;opacity:1!important;font-size:14px;line-height:1.8}
+#pkm .pkx{
+  position:absolute;top:12px;inset-inline-start:12px;
+  width:36px;height:36px;border-radius:999px;display:grid;place-items:center;
+  border:1px solid rgba(23,19,15,.14)!important;background:#fff!important;color:#171310!important;
+  font-size:15px!important;line-height:1;cursor:pointer;transition:background .16s,border-color .16s,transform .16s;
+}
+#pkm .pkx:hover{background:#f2ece2!important;border-color:rgba(23,19,15,.28)!important}
+#pkm .pkx:active{transform:scale(.94)}
+#pkm .pkx:focus-visible{outline:2px solid #171310;outline-offset:3px}
+#pkm .pkw{width:min(276px,72vw)!important;margin:20px auto 18px!important}
+#pkm .pkwh{filter:drop-shadow(0 10px 20px rgba(23,19,15,.16))!important;transition:transform 5.5s cubic-bezier(.12,.72,.06,1)!important}
+/* segments: four muted tones from the site, never two neighbours alike */
+#pkm .pkwh path{stroke:rgba(251,247,240,.9)!important;stroke-width:1.2!important}
+#pkm .pkwh path:nth-of-type(4n+1){fill:#1F1D1A!important}
+#pkm .pkwh path:nth-of-type(4n+2){fill:#4C5442!important}
+#pkm .pkwh path:nth-of-type(4n+3){fill:#8A5A3C!important}
+#pkm .pkwh path:nth-of-type(4n+4){fill:#6E6152!important}
+#pkm .pkwh text{
+  fill:#F6EFE4!important;font-family:Cairo,sans-serif!important;font-weight:800!important;
+  paint-order:stroke;stroke:rgba(23,19,15,.18)!important;stroke-width:1.6px!important;
+  /* numbers must not be reordered by the page's RTL direction */
+  direction:ltr!important;unicode-bidi:isolate!important;
+}
+/* outer ring + hub */
+#pkm .pkwh circle[r="99"]{fill:#F1EADD!important;stroke:rgba(23,19,15,.12)!important;stroke-width:1.2!important}
+#pkm .pkwh circle[r="83"]{fill:#FBF7F0!important}
+#pkm .pkwh circle[r="17"]{fill:#1F1D1A!important;stroke:#FBF7F0!important;stroke-width:3!important}
+#pkm .pkbl{display:none!important}
+/* pointer */
+#pkm .pkpt{
+  top:-6px!important;border:9px solid transparent!important;border-top:17px solid #1F1D1A!important;border-bottom:0!important;
+  filter:drop-shadow(0 2px 3px rgba(23,19,15,.35));
+}
+/* spin button + result */
+#pkm .pksp{background:#171310!important;border-color:#171310!important;color:#F6EFE4!important;height:50px!important;border-radius:14px!important;font-size:15.5px!important;font-weight:700!important}
+#pkm .pksp:hover{background:#241f1a!important}
+#pkm .pkres{margin-top:16px!important}
+#pkm .pkm2{color:#171310!important;font-size:16px!important;line-height:1.75}
+#pkm .mc{
+  background:#F1EADD!important;border:1px solid rgba(23,19,15,.1)!important;border-radius:12px!important;
+  color:#171310!important;padding:10px 12px!important;font-size:14px;
+}
+#pkm .mc b{font-variant-numeric:tabular-nums;letter-spacing:.06em;direction:ltr;unicode-bidi:isolate}
+#pkm #pkcd{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+#pkm .pkgo{height:50px!important;border-radius:14px!important;font-weight:700!important}
+
 </style>
 <style id="ds-admin">
 /* ============================================================
@@ -1634,6 +1696,7 @@ html.ds-admin #dh .pills>*{padding:12px 14px}
 html.ds-admin #dh .pills b,html.ds-admin #dh .pills strong{font-size:18px;font-weight:650}
 html.ds-admin .adg .box b,html.ds-admin .stats .box b{font-size:21px}
 html.ds-admin .adg .box,html.ds-admin .stats .box{padding:13px 15px!important}
+
 
 </style>
 </head><body>
@@ -2381,6 +2444,9 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     hand: '<path d="M8.4 12.2V6.4a1.5 1.5 0 0 1 3 0v5M11.4 11.4V5.6a1.5 1.5 0 0 1 3 0v5.8M14.4 11.4V7a1.5 1.5 0 0 1 3 0v7.4a5.6 5.6 0 0 1-5.6 5.6h-1a4.4 4.4 0 0 1-3.4-1.7l-2.4-3a1.5 1.5 0 0 1 2.3-1.9l1.5 1.6"/>',
     sponge: '<rect x="4.2" y="9.6" width="15.6" height="9.6" rx="2"/><path d="M8 9.6V6.2h8v3.4"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    wheel: '<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="1.6"/><path d="M12 3.6v6.8M20.4 12h-6.8M12 20.4v-6.8M3.6 12h6.8"/>',
+    rotate: '<path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><path d="M20.4 4v5.6h-5.6"/>',
+    clock: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.2 2"/>',
     check: '<path d="M5 12.6 9.4 17 19 6.6"/>',
     plus: '<path d="M12 5.2v13.6M5.2 12h13.6"/>',
     search: '<circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4.4-4.4"/>',
@@ -2424,9 +2490,9 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     '\u{1F4E0}': 'printer', '\u{1F4C0}': 'film', '\u{1F4FA}': 'film', '\u{1F4FB}': 'chat',
     '\u{1F512}': 'lock', '\u{1F513}': 'lock', '\u{1F511}': 'lock', '\u{1F6E1}': 'lock',
     '\u{1F465}': 'users', '\u{1F9D1}': 'user', '\u{1F468}': 'user', '\u{1F469}': 'user',
-    '\u{1F4C9}': 'chart', '\u{1F4CA}': 'chart', '\u{1F9FE}': 'money', '\u{1F4B8}': 'money'
+    '\u{1F3A1}': 'rotate', '\u{23F3}': 'clock', '\u{231B}': 'clock', '\u{203C}': 'warn', '\u{1F4C9}': 'chart', '\u{1F4CA}': 'chart', '\u{1F9FE}': 'money', '\u{1F4B8}': 'money'
   };
-  var RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FF0B}\u{FF05}]/gu;
+  var RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2300}-\u{23FF}\u{203C}\u{FF0B}\u{FF05}]/gu;
   var VS = /[\u{FE0F}\u{20E3}]/gu;
 
   function svgFor(ch) {
@@ -2449,6 +2515,8 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
         if (!p) return NodeFilter.FILTER_REJECT;
         var tag = p.tagName;
         if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'OPTION') return NodeFilter.FILTER_REJECT;
+        if (p.namespaceURI && p.namespaceURI !== 'http://www.w3.org/1999/xhtml') return NodeFilter.FILTER_REJECT;
+        if (p.closest && p.closest('svg')) return NodeFilter.FILTER_REJECT;
         if (p.closest && p.closest('.ds-keep-emoji')) return NodeFilter.FILTER_REJECT;
         if (p.closest && p.closest('[contenteditable]:not([contenteditable="false"])')) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
@@ -2786,7 +2854,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   /* emoji used as icons -> inline SVG (no dependency on an emoji font) */
   function iconPass() {
     if (!window.DSICONS) return;
-    ['#annb', 'header.top', '#mnb', '#ds-cart', 'footer'].forEach(function (sel) {
+    ['#annb', 'header.top', '#mnb', '#ds-cart', '#pkm', '#expm', 'footer'].forEach(function (sel) {
       var el = document.querySelector(sel);
       if (el) window.DSICONS.apply(el);
     });
@@ -2807,6 +2875,60 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   [300, 900, 2000, 4000].forEach(function (t) { setTimeout(iconPass, t); setTimeout(tidyBar, t); });
   [300, 900, 2000, 4000].forEach(function (t) { setTimeout(iconPass, t); });
   window.addEventListener('hashchange', function () { setTimeout(iconPass, 150); setTimeout(iconPass, 800); });
+
+  /* the discount wheel must not land on top of the hero the instant the page opens:
+     hold it until the visitor has seen the page (first scroll/tap) or a few seconds in. */
+  var WHEEL_WAIT = 6000, wheelSeen = false, wheelInteracted = false, wheelT0 = Date.now();
+  ['scroll', 'touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function () { wheelInteracted = true; }, { passive: true, once: true });
+  });
+  /* keep every wheel label upright: his SVG rotates labels radially, which leaves
+     the lower half upside down. Flip those about their own anchor; digit order is
+     already protected by direction/unicode-bidi on the label. */
+  function wheelLabels() {
+    var o = document.getElementById('pkm');
+    if (!o) return;
+    var ts = o.querySelectorAll('.pkwh text');
+    for (var i = 0; i < ts.length; i++) {
+      var t = ts[i], m = /rotate\(\s*(-?[\d.]+)/.exec(t.getAttribute('transform') || '');
+      if (!m) continue;
+      var a = ((+m[1]) % 360 + 360) % 360;
+      if (a > 90 && a < 270 && !t.getAttribute('data-ds-flip')) {
+        t.setAttribute('data-ds-flip', '1');
+        t.setAttribute('transform', 'rotate(' + a + ' 100 100) rotate(180 100 40)');
+      }
+    }
+  }
+  function wheelGate() {
+    var o = document.getElementById('pkm');
+    if (o) wheelLabels();
+    if (!o || o.getAttribute('data-ds-gated')) return;
+    o.setAttribute('data-ds-gated', '1');
+    if (wheelSeen) return;
+    if (wheelInteracted) { wheelSeen = true; return; }
+    o.style.display = 'none';
+    var revealed = false;
+    function reveal() {
+      if (revealed) return;
+      revealed = true; wheelSeen = true;
+      clearTimeout(tm);
+      ['scroll', 'touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (ev) {
+        window.removeEventListener(ev, reveal);
+      });
+      if (!document.body.contains(o)) return;
+      o.style.display = '';
+      o.style.animation = 'dsFade .34s ease both';
+      wheelLabels();
+    }
+    var tm = setTimeout(reveal, Math.max(1200, WHEEL_WAIT - (Date.now() - wheelT0)));
+    ['scroll', 'touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, reveal, { passive: true });
+    });
+  }
+  try {
+    new MutationObserver(function () { if (document.getElementById('pkm')) wheelGate(); })
+      .observe(document.body, { childList: true, subtree: false });
+  } catch (e) {}
 
   setTimeout(heroVideo, 0);
   aurora(); heroVideo();
