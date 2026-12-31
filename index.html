@@ -661,7 +661,11 @@ html .grid .card .ph::after{
 html .grid .card:hover .ph{box-shadow:0 0 0 1px rgba(176,70,76,.55),0 18px 44px -26px rgba(176,70,76,.8);transform:translateY(-3px)}
 html .grid .card:hover .ph::after{opacity:1}
 html .grid .card .ph img{transition:transform .8s var(--ds-ease)}
-html .grid .card:hover .ph>img{transform:scale(1.04)}
+/* the card zoom is a pointer affordance: on a touch screen the hover state
+   sticks after a tap and leaves the photo scaled up, which only costs sharpness */
+@media (hover:hover) and (pointer:fine){
+  html .grid .card:hover .ph>img{transform:scale(1.04)}
+}
 html .grid .card .ci{padding:12px 2px 4px!important;background:transparent;border:0}
 html .grid .card .ci h3{
   font-family:Cairo,sans-serif;font-weight:800;font-size:14px;line-height:1.4;
