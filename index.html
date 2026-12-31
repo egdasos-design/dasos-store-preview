@@ -1373,6 +1373,15 @@ html #app .done a.btn:last-of-type{background:#fff!important;color:#171310!impor
 html #app .done a.btn:last-of-type:hover{background:#f6f3ee!important;border-color:rgba(23,19,15,.28)!important}
 .done .ok{color:var(--ds-copper)}
 
+/* ---------- hero: light-on-dark button variant (hero only) ---------- */
+html #app .hero2 .hb .btn{background:#F6EFE4!important;border-color:#F6EFE4!important;color:#171310!important;box-shadow:0 2px 6px rgba(0,0,0,.28),0 18px 40px -24px rgba(0,0,0,.9)!important}
+html #app .hero2 .hb .btn *{color:#171310!important}
+html #app .hero2 .hb .btn:hover{background:#fff!important;border-color:#fff!important}
+html #app .hero2 .hb .btn:active{background:#EDE4D6!important;border-color:#EDE4D6!important}
+html #app .hero2 .hb .btn.o{background:rgba(16,16,18,.42)!important;border:1px solid rgba(246,239,228,.62)!important;color:#F6EFE4!important;box-shadow:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html #app .hero2 .hb .btn.o *{color:#F6EFE4!important}
+html #app .hero2 .hb .btn.o:hover{background:rgba(246,239,228,.16)!important;border-color:#F6EFE4!important}
+
 </style>
 <style id="ds-admin">
 /* ============================================================
@@ -2785,6 +2794,16 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     if (app && !document.documentElement.classList.contains('ds-admin')) window.DSICONS.apply(app);
   }
   iconPass(); tidyBar();
+  /* icons must survive his app re-rendering the bar or a view from live config:
+     run the same idempotent pass inside every mutation batch, before paint. */
+  try {
+    var mo = new MutationObserver(function () {
+      if (window.__dsIc) return;
+      window.__dsIc = 1;
+      try { iconPass(); tidyBar(); } catch (e) {} finally { window.__dsIc = 0; }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
   [300, 900, 2000, 4000].forEach(function (t) { setTimeout(iconPass, t); setTimeout(tidyBar, t); });
   [300, 900, 2000, 4000].forEach(function (t) { setTimeout(iconPass, t); });
   window.addEventListener('hashchange', function () { setTimeout(iconPass, 150); setTimeout(iconPass, 800); });
