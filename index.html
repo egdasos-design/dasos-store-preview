@@ -1631,6 +1631,39 @@ html body .dsg-v b{color:#171310;font-variant-numeric:tabular-nums;direction:ltr
   html body #pkpill,html body .dsg-p,html body .dsg .dsg-s{transition:none!important}
 }
 
+/* ============================================================
+   product page — the colour block sits directly under the gallery,
+   above the product name. Compact row: label + name, small circles,
+   a ring for the selected one. His colours and variant logic are
+   untouched; only the two nodes move and get restyled.
+   ============================================================ */
+html #app .pv .dsc-col{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin:14px 0 4px;padding:11px 14px;border-radius:14px;
+  background:#FBF7F0;border:1px solid rgba(23,19,15,.07);
+}
+html #app .pv .dsc-col .h3{
+  margin:0!important;font:600 12.5px/1.5 Cairo,sans-serif!important;
+  color:#6b6257!important;letter-spacing:0;white-space:nowrap;
+}
+html #app .pv .dsc-col .h3 b{color:#171310;font-weight:800}
+html #app .pv .dsc-col .sw{display:flex;align-items:center;gap:12px;margin:0!important;flex-wrap:wrap;justify-content:flex-start}
+html #app .pv .dsc-col .dot{
+  width:24px!important;height:24px!important;min-width:24px;
+  border:1px solid rgba(23,19,15,.18)!important;border-radius:50%!important;
+  padding:0;background:var(--c);box-shadow:none!important;
+  transition:box-shadow .18s ease,transform .18s ease;
+}
+html #app .pv .dsc-col .dot[aria-pressed="true"]{
+  box-shadow:0 0 0 2px #FBF7F0,0 0 0 4px #171310!important;
+}
+html #app .pv .dsc-col .dot{position:relative}
+html #app .pv .dsc-col .dot::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+html #app .pv .dsc-col .dot:active{transform:scale(.9)}
+@media (max-width:520px){
+  html #app .pv .dsc-col{margin:10px 0 2px;padding:9px 12px;gap:10px}
+}
+
 </style>
 <style id="ds-admin">
 /* ============================================================
@@ -3649,6 +3682,48 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   }, true);
 })();
 
+/* ============ product page: colour block under the gallery ============
+   Moves his own label and swatch nodes above the product name, so the
+   colour reads as part of the photo block. Same nodes, same data-act,
+   same handlers; his render puts them back and this runs again. */
+(function () {
+  function splitName(h) {
+    if (!h || h.querySelector('b')) return;
+    var t = (h.textContent || '').trim();
+    var i = t.indexOf(':');
+    if (i < 0) return;
+    var lab = t.slice(0, i + 1), name = t.slice(i + 1).trim();
+    if (!name) return;
+    h.textContent = '';
+    h.appendChild(document.createTextNode(lab + ' '));
+    var b = document.createElement('b');
+    b.textContent = name;
+    h.appendChild(b);
+  }
+
+  function move() {
+    var pv = document.querySelector('#app .pv');
+    if (!pv) return;
+    var sw = pv.querySelector('.inf .sw');
+    var h3 = sw && sw.previousElementSibling;
+    if (!sw || !h3 || !h3.classList.contains('h3')) return;
+    if (pv.querySelector('.dsc-col')) { splitName(h3); return; }
+    var th = pv.querySelector('.gal .th');
+    var anchor = th || pv.querySelector('.gal');
+    if (!anchor) return;
+    var row = document.createElement('div');
+    row.className = 'dsc-col';
+    anchor.insertAdjacentElement('afterend', row);
+    row.appendChild(h3);
+    row.appendChild(sw);
+    splitName(h3);
+  }
+
+  var mo = new MutationObserver(move);
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  move();
+})();
+
 </script>
 <script id="ds-admin-js">
 /* DASOS back office skin — Shopify-style chrome.
@@ -3763,36 +3838,27 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
 
 </script>
 
-<script id="ds-preview-shim">
+<script id="ds-abs">
 (function(){
   var O="https://store.dasos-eg.workers.dev";
-  function fix(v){
-    if(typeof v!=='string'||!v) return null;
-    if(v.indexOf(O)===0||/^(https?:|data:|blob:|#|mailto:|tel:|javascript:)/i.test(v)) return null;
-    if(v.charAt(0)==='/') return O+v;
-    if(/^img\//.test(v)) return O+'/'+v;
-    return null;
-  }
-  function attrs(el){
-    ['src','poster','data-src','href'].forEach(function(a){
-      var v=el.getAttribute&&el.getAttribute(a);
-      if(v&&a==='href'&&v.charAt(0)==='#') return;
-      var f=fix(v); if(f){ try{ el.setAttribute(a,f); }catch(e){} }
+  function fix(el){
+    if(!el.getAttribute) return;
+    ['src','poster','data-src'].forEach(function(a){
+      var v=el.getAttribute(a);
+      if(v && v.charAt(0)==='/' && v.charAt(1)!=='/'){
+        try{ el.setAttribute(a,O+v); }catch(e){}
+      }
     });
-    if(el.getAttribute&&el.getAttribute('style')&&el.getAttribute('style').indexOf('url(')>-1){
-      var s=el.getAttribute('style').replace(/url\((['"]?)([^)'"]+)\1\)/g,function(m,q,u){var f=fix(u);return f?'url('+f+')':m;});
-      try{ el.setAttribute('style',s); }catch(e){}
-    }
-    if(el.querySelectorAll) el.querySelectorAll('img,video,source,image,a').forEach(attrs);
   }
-  attrs(document.documentElement);
+  function scan(root){ fix(root); if(root.querySelectorAll) root.querySelectorAll('img,video,source').forEach(fix); }
+  scan(document.documentElement);
   try{
-    new MutationObserver(function(muts){
-      muts.forEach(function(m){
-        if(m.type==='attributes'&&m.target) attrs(m.target);
-        m.addedNodes&&m.addedNodes.forEach(function(n){ if(n.nodeType===1) attrs(n); });
+    new MutationObserver(function(ms){
+      ms.forEach(function(m){
+        if(m.type==='attributes'){ fix(m.target); }
+        else { m.addedNodes.forEach(function(n){ if(n.nodeType===1) scan(n); }); }
       });
-    }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','poster','data-src','href','style']});
+    }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','poster','data-src']});
   }catch(e){}
 })();
 </script>
