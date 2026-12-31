@@ -1758,19 +1758,6 @@ html .btn.rd{background:transparent!important;color:#8E3138!important;border-col
   border-radius:14px;border:2px solid #171310;background:#F2DEDC;
   will-change:transform,opacity;
 }
-.ds-flybag{
-  position:fixed;z-index:71;pointer-events:none;
-  transform-origin:50% 92%;will-change:transform;
-  filter:drop-shadow(0 10px 18px rgba(23,19,15,.28));
-}
-.ds-flybag svg{display:block;width:100%;height:100%;overflow:visible}
-.ds-flybag.ds-dip{animation:dsBagDip .46s cubic-bezier(.3,.9,.3,1)}
-@keyframes dsBagDip{
-  0%{transform:translateY(0) scale(1)}
-  26%{transform:translateY(3px) scale(.955)}
-  62%{transform:translateY(-1.5px) scale(1.015)}
-  100%{transform:translateY(0) scale(1)}
-}
 html header .hct #bdg.ds-pop{animation:dsBadgePop .42s cubic-bezier(.3,1.5,.5,1)}
 @keyframes dsBadgePop{
   0%{transform:scale(1)}
@@ -1778,7 +1765,7 @@ html header .hct #bdg.ds-pop{animation:dsBadgePop .42s cubic-bezier(.3,1.5,.5,1)
   100%{transform:scale(1)}
 }
 @media (prefers-reduced-motion:reduce){
-  .ds-flybag,.ds-flyimg{display:none!important}
+  .ds-flyimg{display:none!important}
   html header .hct #bdg.ds-pop{animation:none!important}
 }
 
@@ -1828,24 +1815,7 @@ html #app .stk .stk-d svg{stroke:#7C2B33!important}
 html #app .stk .stk-d:hover{background:#FAF1F0!important}
 html #app .stk .stk-d:active{background:#F2DEDC!important}
 
-/* ============================================================
-   his own add-to-cart bag (#bga, drawn by dzx.js) was navy with a
-   burnt-orange handle. Same box, same timing: repainted into the
-   red family. The bag artwork itself is swapped in motion.js.
-   ============================================================ */
-html body #bga{background:rgba(26,12,14,.34)!important}
-html body #bga .ok{color:#171310!important;font-weight:800!important}
-html body #bga .w i{background:#A2383F!important}
-html body #bga .w i:nth-of-type(even){background:#F2C9C7!important}
-html body #bga .w i:nth-of-type(3n){background:#7C2B33!important}
-html body #bga svg.bk path{stroke:#A2383F!important}
-html body #bga svg.bk path[fill]{fill:#2A1416!important}
-html body #bga img{border-color:#FFFFFF!important}
 
-/* lift his bag composition so the bag never sits on the price or the two
-   info cards under the gallery */
-html body #bga svg{bottom:106px!important}
-html body #bga img{bottom:132px!important}
 
 /* ============================================================
    reviews: real customer screenshots, presented as cards.
@@ -4232,30 +4202,12 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   document.addEventListener('pointercancel', end, { passive: true });
 })();
 
-/* ============ add to cart: the photo drops into the bag ============
-   One behaviour on the home quick-add, the product cards and the product
-   page. His addCart, his cart, his totals and his routing are untouched:
-   this only replaces the visual flight. */
+/* ============ add to cart: the photo drops into his bag ============
+   The bag on screen is his: dzx.js draws #bga. Nothing here draws a bag.
+   This only flies the product photo from where the customer tapped to that
+   bag's box. His addCart, cart, totals and routing are untouched. */
 (function () {
   var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var BAG = '<svg viewBox="0 0 120 132" xmlns="http://www.w3.org/2000/svg">' +
-    '<defs>' +
-    '<linearGradient id="dsbBody" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="#3A1D21"/><stop offset=".52" stop-color="#261316"/><stop offset="1" stop-color="#180C0E"/>' +
-    '</linearGradient>' +
-    '<linearGradient id="dsbFold" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0" stop-color="#FFFFFF" stop-opacity=".10"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity="0"/>' +
-    '</linearGradient>' +
-    '</defs>' +
-    '<ellipse cx="60" cy="126" rx="40" ry="6.5" fill="#171310" opacity=".16"/>' +
-    '<path d="M40 30V24a20 20 0 0 1 40 0v6" fill="none" stroke="#A2383F" stroke-width="7" stroke-linecap="round"/>' +
-    '<rect x="14" y="27" width="92" height="92" rx="11" fill="url(#dsbBody)"/>' +
-    '<rect x="14" y="27" width="92" height="92" rx="11" fill="url(#dsbFold)"/>' +
-    '<path d="M60 27v92" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.4"/>' +
-    '<path d="M22 40h76" stroke="#FFFFFF" stroke-opacity=".06" stroke-width="1.2"/>' +
-    '<text x="60" y="80.7" text-anchor="middle" font-family="Cairo,Inter,sans-serif" font-size="15" font-weight="800" letter-spacing="2.6" fill="#0B0507" fill-opacity=".55">DASOS</text>' +
-    '<text x="60" y="80" text-anchor="middle" font-family="Cairo,Inter,sans-serif" font-size="15" font-weight="800" letter-spacing="2.6" fill="#F3DCD8" fill-opacity=".92">DASOS</text>' +
-    '</svg>';
 
   function srcOf(t) {
     var card = t.closest && t.closest('.card');
@@ -4269,58 +4221,39 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     return null;
   }
 
-  function run(img) {
-    var bagEl = document.querySelector('header .hct');
-    if (!bagEl) return;
-    var br = bagEl.getBoundingClientRect();
-    var size = 56;
-    var bx = br.left + br.width / 2 - size / 2;
-    var by = br.top + br.height / 2 - size * 0.56;
-
-    var bag = document.createElement('div');
-    bag.className = 'ds-flybag';
-    bag.style.left = bx + 'px';
-    bag.style.top = by + 'px';
-    bag.style.width = size + 'px';
-    bag.style.height = (size * 1.1) + 'px';
-    bag.innerHTML = BAG;
-    document.body.appendChild(bag);
-
-    var fly = null;
-    if (img) {
-      var r = img.getBoundingClientRect();
-      if (r.width > 8 && r.height > 8) {
-        fly = document.createElement('img');
-        fly.className = 'ds-flyimg';
-        fly.src = img.currentSrc || img.src;
-        fly.style.left = r.left + 'px';
-        fly.style.top = r.top + 'px';
-        fly.style.width = r.width + 'px';
-        fly.style.height = r.height + 'px';
-        document.body.appendChild(fly);
-        requestAnimationFrame(function () {
-          fly.style.transition = 'left .44s cubic-bezier(.34,.02,.24,1),top .44s cubic-bezier(.34,.02,.24,1),' +
-            'width .44s cubic-bezier(.34,.02,.24,1),height .44s cubic-bezier(.34,.02,.24,1),' +
-            'transform .44s cubic-bezier(.34,.02,.24,1),opacity .2s linear .26s,border-radius .44s';
-          var w = 20;
-          fly.style.left = (bx + size / 2 - w / 2) + 'px';
-          fly.style.top = (by + size * 0.52) + 'px';
-          fly.style.width = w + 'px';
-          fly.style.height = w + 'px';
-          fly.style.transform = 'rotate(-9deg)';
-          fly.style.borderRadius = '6px';
-          fly.style.opacity = '0';
-        });
-      }
-    }
-
-    setTimeout(function () { bag.classList.add('ds-dip'); }, 250);
-    setTimeout(function () {
-      var bd = document.getElementById('bdg');
-      if (bd) { bd.classList.remove('ds-pop'); void bd.offsetWidth; bd.classList.add('ds-pop'); }
-    }, 380);
-    setTimeout(function () { if (fly && fly.parentNode) fly.remove(); }, 470);
-    setTimeout(function () { if (bag.parentNode) bag.remove(); }, 760);
+  function fly(img) {
+    if (!img || !img.getBoundingClientRect) return;
+    var host = document.getElementById('bga');
+    if (!host) return;
+    /* on the product page his own animation already carries the photo inside
+       the bag: never send a second one */
+    if (host.querySelector('img')) return;
+    var w = host.querySelector('.w') || host;
+    var br = w.getBoundingClientRect();
+    if (!br.width) return;
+    var r = img.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) return;
+    var size = 18;
+    var el = document.createElement('img');
+    el.className = 'ds-flyimg';
+    el.src = img.currentSrc || img.src;
+    el.style.left = r.left + 'px';
+    el.style.top = r.top + 'px';
+    el.style.width = r.width + 'px';
+    el.style.height = r.height + 'px';
+    document.body.appendChild(el);
+    requestAnimationFrame(function () {
+      el.style.transition = 'left .42s cubic-bezier(.34,.02,.24,1),top .42s cubic-bezier(.34,.02,.24,1),' +
+        'width .42s cubic-bezier(.34,.02,.24,1),height .42s cubic-bezier(.34,.02,.24,1),' +
+        'opacity .18s linear .24s,border-radius .42s';
+      el.style.left = (br.left + br.width / 2 - size / 2) + 'px';
+      el.style.top = (br.top + br.height * 0.52 - size / 2) + 'px';
+      el.style.width = size + 'px';
+      el.style.height = size + 'px';
+      el.style.borderRadius = '5px';
+      el.style.opacity = '0';
+    });
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 470);
   }
 
   function popBadge() {
@@ -4328,6 +4261,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     if (!bd) return;
     bd.classList.remove('ds-pop'); void bd.offsetWidth; bd.classList.add('ds-pop');
   }
+
   var pendingImg = null;
   document.addEventListener('click', function (e) {
     var t = e.target;
@@ -4340,57 +4274,15 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
       return;
     }
     if (RM) return;
-    if (hit.closest('#qs')) pendingImg = null;
-    /* his own #bga bag animation is the single bag now (repainted in the red
-       family): no second bag, no duplicate photo flight. Only the count badge
-       answers here. */
+    var img = pendingImg || srcOf(t);
+    pendingImg = null;
+    /* his observer builds #bga right after addCart runs */
+    setTimeout(function () { fly(img); }, 40);
     queueMicrotask(function () {
       document.querySelectorAll('body > img[style*="z-index:70"]').forEach(function (el) { el.remove(); });
     });
     popBadge();
   }, true);
-})();
-
-/* his #bga bag (dzx.js) is a navy body with a burnt-orange handle. Replace the
-   two layers it draws with the same 220x200 boxes in the store's red family:
-   red handle, wine body with fold shading, printed wordmark, contact shadow.
-   The photo layer between them, his timing and his confirmation stay his. */
-(function () {
-  var BACK = '<svg class="bk" width="220" height="200" viewBox="0 0 220 200">' +
-    '<path d="M76 86V82a34 21 0 0 1 68 0v4" fill="none" stroke="#A2383F" stroke-width="4.4" stroke-linecap="round"/>' +
-    '<path d="M56 84q54 -12 108 0v6H56z" fill="#2A1416"/>' +
-    '</svg>';
-  var FRONT = '<svg class="fr" width="220" height="200" viewBox="0 0 220 200">' +
-    '<defs>' +
-    '<linearGradient id="dsbgaBody" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="#402025"/><stop offset=".5" stop-color="#261316"/><stop offset="1" stop-color="#170B0D"/>' +
-    '</linearGradient>' +
-    '<linearGradient id="dsbgaFold" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0" stop-color="#FFFFFF" stop-opacity=".15"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/>' +
-    '</linearGradient>' +
-    '</defs>' +
-    '<ellipse cx="110" cy="193" rx="50" ry="5" fill="#171310" opacity=".20"/>' +
-    '<path d="M56 90h108l-6 92a12 12 0 0 1-12 11H74a12 12 0 0 1-12-11z" fill="url(#dsbgaBody)"/>' +
-    '<path d="M56 90h108l-6 92a12 12 0 0 1-12 11H74a12 12 0 0 1-12-11z" fill="url(#dsbgaFold)"/>' +
-    '<ellipse cx="110" cy="90" rx="54" ry="7" fill="#150A0C"/>' +
-    '<path d="M56 90q54 9 108 0" fill="none" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="1.6"/>' +
-    '<path d="M72 96v88" stroke="#FFFFFF" stroke-opacity=".05" stroke-width="1.3"/>' +
-    '<path d="M110 96v96" stroke="#000000" stroke-opacity=".16" stroke-width="1.3"/>' +
-    '<path d="M148 96v88" stroke="#FFFFFF" stroke-opacity=".05" stroke-width="1.3"/>' +
-    '<text x="110" y="158" text-anchor="middle" font-family="Cairo,Inter,sans-serif" font-size="17" font-weight="800" letter-spacing="3" fill="#0B0507" fill-opacity=".55">DASOS</text>' +
-    '<text x="110" y="157" text-anchor="middle" font-family="Cairo,Inter,sans-serif" font-size="17" font-weight="800" letter-spacing="3" fill="#F3DCD8" fill-opacity=".95">DASOS</text>' +
-    '</svg>';
-
-  function paint() {
-    var host = document.getElementById('bga');
-    if (!host || host.getAttribute('data-ds-painted')) return;
-    host.setAttribute('data-ds-painted', '1');
-    var bk = host.querySelector('svg.bk'), fr = host.querySelector('svg.fr');
-    if (bk) { var d1 = document.createElement('div'); d1.innerHTML = BACK; bk.parentNode.replaceChild(d1.firstChild, bk); }
-    if (fr) { var d2 = document.createElement('div'); d2.innerHTML = FRONT; fr.parentNode.replaceChild(d2.firstChild, fr); }
-  }
-  new MutationObserver(paint).observe(document.documentElement, { childList: true, subtree: true });
-  paint();
 })();
 
 /* ============ notify me (sold-out pieces) ============
