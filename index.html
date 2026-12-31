@@ -1253,7 +1253,7 @@ html .bb,html .stk{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 -10px 30px -2
 .ds-di b{font-family:Cairo,sans-serif;font-weight:900;font-size:13.5px;color:var(--ds-cream);white-space:nowrap}
 .ds-di-x{
   width:24px;height:24px;border-radius:999px;border:1px solid var(--ds-line);background:transparent;
-  color:var(--ds-muted);font-size:13px;font-weight:800;display:grid;place-items:center;cursor:pointer;line-height:1;
+  color:var(--ds-muted);font-size:11px;display:grid;place-items:center;cursor:pointer;line-height:1;
 }
 .ds-di-x:hover{color:#B4442F;border-color:rgba(180,68,47,.4)}
 .ds-dw-ft{border-top:1px solid var(--ds-line);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--ds-surface)}
@@ -2019,56 +2019,6 @@ html .ctc .cti .ds-fs-p,html .ctc .cti .ds-fs-c{grid-area:1/1;width:26px;height:
 html .ctc .cti .ds-fs-p{opacity:1}
 html .ctc .cti .ds-fs-c{opacity:0}
 html .ctc .cti .ds-fs-t{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;color:#FAFAFA;opacity:0;transform-origin:50% 50%}
-
-/* ============ hold-to-confirm delete buttons ============
-   Reference: reactbits.dev/micro/hold-button. Same colour logic (matte dark,
-   red fill), same 2000ms linear fill with the scrolling wave crest, same
-   200ms ease-out unwind, same .97 press. Each control keeps its own box so
-   nothing on the page reflows. */
-html .ds-hb{
-  --hb-bg:#27272A;--hb-fill:#DC3745;--hb-text:#F5F5F5;--hb-fill-text:#FFFFFF;
-  --hb-p:0;--hb-wave:5px;--hb-cycles:1.8;
-  position:relative;isolation:isolate;overflow:hidden;
-  background:var(--hb-bg)!important;color:var(--hb-text)!important;border-color:transparent!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.07),0 2px 3px rgba(0,0,0,.05);
-  transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 200ms cubic-bezier(.23,1,.32,1);
-  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
-}
-html .ds-hb[data-hb="hold"]{transform:scale(.97)}
-html .ds-hb[data-hb="hold"],html .ds-hb[data-hb="done"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.07),0 5px 16px -4px rgba(220,55,69,.42)}
-html .ds-hb .hb-idle{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;
-  transition:opacity 200ms ease,filter 200ms ease,transform 240ms cubic-bezier(.23,1,.32,1)}
-html .ds-hb[data-hb="done"] .hb-idle{opacity:0;filter:blur(2px)}
-html .ds-hb .hb-clip{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;overflow:hidden}
-html .ds-hb .hb-fill{position:absolute;inset:0;display:grid;place-items:center;background:var(--hb-fill);color:var(--hb-fill-text);
-  clip-path:inset(0 0 0 calc((1 - var(--hb-p)) * (100% + .75 * var(--hb-wave)) - var(--hb-p) * .25 * var(--hb-wave)))}
-html .ds-hb .hb-crest{position:absolute;inset:0;display:grid;place-items:center;background:var(--hb-fill);color:var(--hb-fill-text);
-  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='200' viewBox='0 0 20 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H10C18 8 18 25.3 10 33.3S2 58.7 10 66.7S18 92 10 100S2 125.3 10 133.3S18 158.7 10 166.7S2 192 10 200H0Z'/%3E%3C/svg%3E");
-  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='200' viewBox='0 0 20 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H10C18 8 18 25.3 10 33.3S2 58.7 10 66.7S18 92 10 100S2 125.3 10 133.3S18 158.7 10 166.7S2 192 10 200H0Z'/%3E%3C/svg%3E");
-  -webkit-mask-repeat:repeat-y;mask-repeat:repeat-y;
-  -webkit-mask-size:var(--hb-wave) calc(var(--hb-h,44px) * 2);mask-size:var(--hb-wave) calc(var(--hb-h,44px) * 2);
-  -webkit-mask-position-x:calc((1 - var(--hb-p)) * (var(--hb-w,120px) + var(--hb-wave)) - var(--hb-wave));
-  mask-position-x:calc((1 - var(--hb-p)) * (var(--hb-w,120px) + var(--hb-wave)) - var(--hb-wave));
-  -webkit-mask-position-y:calc(-1 * var(--hb-p) * var(--hb-cycles) * var(--hb-h,44px));
-  mask-position-y:calc(-1 * var(--hb-p) * var(--hb-cycles) * var(--hb-h,44px));
-}
-html .ds-hb .hb-lab{font-weight:800;white-space:nowrap;font-size:inherit;line-height:1}
-html .ds-hb .hb-pulse{position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;opacity:0}
-html .ds-hb[data-hb="done"] .hb-pulse{animation:hbPulse 600ms cubic-bezier(.23,1,.32,1) forwards}
-@keyframes hbPulse{from{opacity:1;box-shadow:0 0 0 0 rgba(220,55,69,.55)}to{opacity:0;box-shadow:0 0 0 14px rgba(220,55,69,0)}}
-@media (prefers-reduced-motion:reduce){
-  html .ds-hb[data-hb="hold"]{transform:none}
-  html .ds-hb .hb-crest{display:none}
-  html .ds-hb .hb-fill{clip-path:inset(0);opacity:0;transition:opacity 200ms ease}
-  html .ds-hb[data-hb="hold"] .hb-fill,html .ds-hb[data-hb="done"] .hb-fill{opacity:1;transition:opacity 2000ms linear}
-  html .ds-hb[data-hb="done"] .hb-pulse{animation:none}
-}
-
-/* the small delete cross: same black hold button, shorter hold, bigger wave
-   and a label that stays legible inside the fill */
-html .ds-hb[data-hb-sm]{--hb-wave:8px}
-html .ds-hb[data-hb-sm] .hb-lab{font-size:13px;font-weight:800;letter-spacing:0}
-html .ds-hb[data-hb-sm] .hb-idle{font-size:13px;font-weight:800}
 
 </style>
 <style id="ds-admin">
@@ -3531,7 +3481,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
           '<button type="button" data-act="cq" data-id="' + esc2(i.k) + '" data-k="1" aria-label="زيادة">+</button></div>' +
           '<b>' + money(line) + '</b>' +
         '</div></div>' +
-      '<button type="button" class="ds-di-x" data-act="cr" data-id="' + esc2(i.k) + '" aria-label="حذف">X</button>' +
+      '<button type="button" class="ds-di-x" data-act="cr" data-id="' + esc2(i.k) + '" aria-label="حذف">✕</button>' +
       '</div>';
   }
   var seenKeys = {};
@@ -4478,206 +4428,6 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     var wait = Math.max(0, FOLD + FLY + TICK_HOLD - (Date.now() - at));
     setTimeout(function () { go(a.getAttribute('href')); }, wait);
   }, true);
-  try { new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
-  scan();
-})();
-
-/* ============ hold-to-confirm on every delete control ============
-   Reference: reactbits.dev/micro/hold-button. Press and hold: a red fill
-   sweeps behind a scrolling wave crest over 2000ms, the button presses to
-   .97, and only a completed hold dispatches the element's own click. Release
-   early and it unwinds in 200ms ease-out. A tap does nothing.
-   His drawer re-renders its rows, which replaces the button mid-hold, so the
-   hold is tracked by the control's own identity and re-attached to whichever
-   live element carries it: the fill keeps going and the click lands on the
-   element that is actually on screen. */
-(function () {
-  var HOLD = 2000, SHORT_HOLD = 900, RELEASE = 200, RESET = 1200;
-  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* Only real delete controls. data-act="cr" is both remove buttons (the bag
-     row and the drawer cross); data-a="pdel" and data-hv="del" are the admin
-     deletes; data-act="od" is the order delete, and it is the same element
-     before and after it flips itself into its confirm state, so it stays
-     gated in both. Nothing is matched by a state attribute: data-c is a
-     colour index on hidden upload inputs in this codebase, not a confirm. */
-  var SEL = '[data-act="cr"],[data-a="pdel"],[data-hv="del"],[data-act="od"]';
-  var hold = null;
-
-  function keyOf(el) {
-    return [el.getAttribute('data-act'), el.getAttribute('data-a'), el.getAttribute('data-hv'),
-      el.getAttribute('data-k'), el.getAttribute('data-id'), el.getAttribute('data-c')].join('|');
-  }
-  function find(key) {
-    var out = null;
-    document.querySelectorAll(SEL).forEach(function (e) { if (!out && keyOf(e) === key) out = e; });
-    return out;
-  }
-  function measure(el) {
-    var r = el.getBoundingClientRect();
-    el.style.setProperty('--hb-w', r.width + 'px');
-    el.style.setProperty('--hb-h', r.height + 'px');
-    var short = r.width < 60 || r.height < 46;
-    el.style.setProperty('--hb-cycles', String((short ? SHORT_HOLD : HOLD) / 1100));
-    if (short) el.setAttribute('data-hb-sm', '1');
-  }
-  function textOf(el) {
-    var idle = el.querySelector('.hb-idle');
-    return ((idle ? idle.textContent : el.textContent) || '').trim();
-  }
-
-  function mount(el) {
-    if (!el || el.getAttribute('data-hb')) return false;
-    /* never on a form field, and never on anything that wraps other controls:
-       the gate holds the click, so a wrapper would swallow everything inside */
-    if (/^(INPUT|SELECT|TEXTAREA|FORM|FIELDSET|OPTION)$/.test(el.tagName)) return false;
-    if (el.querySelector('button,a,input,select,textarea,[role="button"]')) return false;
-    el.setAttribute('data-hb', 'idle');
-    el.classList.add('ds-hb');
-    var idle = document.createElement('span');
-    idle.className = 'hb-idle';
-    while (el.firstChild) idle.appendChild(el.firstChild);
-    el.appendChild(idle);
-    var clip = document.createElement('span');
-    clip.className = 'hb-clip';
-    clip.setAttribute('aria-hidden', 'true');
-    clip.innerHTML = '<span class="hb-fill"><span class="hb-lab"></span></span>' +
-      '<span class="hb-crest"><span class="hb-lab"></span></span>';
-    el.appendChild(clip);
-    var pulse = document.createElement('span');
-    pulse.className = 'hb-pulse';
-    el.appendChild(pulse);
-    measure(el);
-    if (hold && keyOf(el) === hold.key) paint();
-    return true;
-  }
-
-  function paint() {
-    if (!hold) return;
-    var e = find(hold.key);
-    if (!e) return;
-    if (e.getAttribute('data-hb') !== 'hold') {
-      e.setAttribute('data-hb', 'hold');
-      var t = textOf(e);
-      e.querySelectorAll('.hb-lab').forEach(function (n) { n.textContent = t; });
-      measure(e);
-    }
-    e.style.setProperty('--hb-p', hold.p.toFixed(4));
-  }
-
-  function begin(el) {
-    if (hold) return;
-    measure(el);
-    /* a small control cannot ask for two seconds and still feel alive */
-    var rr = el.getBoundingClientRect();
-    var ms = (rr.width < 60 || rr.height < 46) ? SHORT_HOLD : HOLD;
-    var t = textOf(el);
-    el.querySelectorAll('.hb-lab').forEach(function (n) { n.textContent = t; });
-    hold = { key: keyOf(el), start: performance.now(), p: 0, raf: 0, timer: 0, ms: ms };
-    paint();
-    function step(now) {
-      if (!hold) return;
-      hold.p = Math.min(1, (now - hold.start) / hold.ms);
-      paint();
-      if (hold.p < 1) { hold.raf = requestAnimationFrame(step); return; }
-      complete();
-    }
-    hold.raf = requestAnimationFrame(step);
-    hold.timer = setTimeout(complete, ms + 80);
-  }
-
-  function complete() {
-    if (!hold) return;
-    var h = hold; hold = null;
-    cancelAnimationFrame(h.raf); clearTimeout(h.timer);
-    var e = find(h.key);
-    if (!e) return;
-    e.setAttribute('data-hb', 'done');
-    e.style.setProperty('--hb-p', '1');
-    fire(e);
-    setTimeout(function () {
-      var n = find(h.key);
-      if (n) { n.setAttribute('data-hb', 'idle'); n.style.setProperty('--hb-p', '0'); }
-    }, RESET);
-  }
-
-  function cancel() {
-    if (!hold) return;
-    var h = hold; hold = null;
-    cancelAnimationFrame(h.raf); clearTimeout(h.timer);
-    var e = find(h.key);
-    if (!e) return;
-    var from = parseFloat(e.style.getPropertyValue('--hb-p')) || 0, start = performance.now();
-    function step(now) {
-      var t = Math.min(1, (now - start) / RELEASE);
-      var p = from * (1 - Math.pow(1 - t, 3));
-      e.style.setProperty('--hb-p', p.toFixed(4));
-      if (t < 1) requestAnimationFrame(step);
-      else { e.setAttribute('data-hb', 'idle'); e.style.setProperty('--hb-p', '0'); }
-    }
-    requestAnimationFrame(step);
-  }
-
-  /* the hold is the only way through: his own click never runs on its own */
-  function fire(el) {
-    el.__dsGo = true;
-    try { el.click(); } catch (e) {}
-    setTimeout(function () { el.__dsGo = false; }, 0);
-  }
-
-  function bind(el) {
-    if (el.getAttribute('data-hb-b')) return;
-    el.setAttribute('data-hb-b', '1');
-    el.addEventListener('click', function (e) {
-      if (el.__dsGo) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    }, true);
-    el.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0 || !e.isPrimary) return;
-      el.__dsPid = e.pointerId;
-      el.__dsR = el.getBoundingClientRect();
-      try { el.setPointerCapture(e.pointerId); } catch (err) {}
-      begin(el);
-    });
-    el.addEventListener('pointermove', function (e) {
-      if (e.pointerId !== el.__dsPid || !el.__dsR) return;
-      /* measure the element now, not where it was when the press started:
-         a drawer still sliding must not look like the finger drifting off */
-      var r = el.getBoundingClientRect(), PAD = 10;
-      if (e.clientX < r.left - PAD || e.clientX > r.right + PAD ||
-          e.clientY < r.top - PAD || e.clientY > r.bottom + PAD) {
-        el.__dsPid = null;
-        cancel();
-      }
-    });
-    el.addEventListener('pointerup', function (e) {
-      if (e.pointerId !== el.__dsPid) return;
-      el.__dsPid = null;
-      try { if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); } catch (err) {}
-      cancel();
-    });
-    el.addEventListener('pointercancel', function (e) {
-      if (e.pointerId !== el.__dsPid) return;
-      el.__dsPid = null;
-      cancel();
-    });
-    /* a long press must not be stolen by the callout menu or a selection */
-    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    el.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    el.addEventListener('blur', function () { cancel(); });
-    el.addEventListener('keydown', function (e) {
-      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); begin(el); }
-    });
-    el.addEventListener('keyup', function (e) {
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); cancel(); }
-    });
-    if (RM) el.setAttribute('data-hb-rm', '1');
-  }
-
-  function scan() {
-    document.querySelectorAll(SEL).forEach(function (el) { if (mount(el)) bind(el); });
-  }
-  window.addEventListener('blur', function () { cancel(); });
   try { new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   scan();
 })();
