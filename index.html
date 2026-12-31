@@ -1664,6 +1664,72 @@ html #app .pv .dsc-col .dot:active{transform:scale(.9)}
   html #app .pv .dsc-col{margin:10px 0 2px;padding:9px 12px;gap:10px}
 }
 
+/* ============================================================
+   product gallery — touch swipe. Horizontal drag follows the
+   finger in RTL, snaps with an eased settle, never leaves a
+   half-slid frame. Vertical drags still scroll the page.
+   ============================================================ */
+html #app .pv .stage{touch-action:pan-y;overflow:hidden}
+html #app .pv .stage img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+html #app .pv .stage .ds-sw-ov img{border-radius:inherit}
+
+/* ============================================================
+   announcement bar — black with light text. Marquee and wording
+   untouched; only the surface, the ink and the seam change.
+   ============================================================ */
+html body .annb{
+  background:#000!important;color:#F7F2E9!important;
+  border:0!important;border-bottom:0!important;box-shadow:none!important;
+}
+html body .annb *{color:inherit}
+html body .annb .mqt>div{color:#F7F2E9}
+html body .annb .mqt i{color:#E4D6C1!important;opacity:.85!important}
+html body .annb .dsi-w .dsi,html body .annb .dsi{color:#E4D6C1!important;stroke:#E4D6C1!important;opacity:1}
+html body .annb .annc{
+  background:rgba(255,255,255,.15)!important;color:#FFFFFF!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+}
+/* no seam or double border where the black bar meets the white header */
+html body header.top{
+  box-shadow:0 10px 30px -26px rgba(23,19,15,.5)!important;
+  border-top:0!important;
+}
+html body .annb+header.top{border-top:0!important}
+
+/* ============================================================
+   shopping bag — icon, badge and drawer motion.
+   Same element, same link, same data; drawing and timing only.
+   ============================================================ */
+html header .hct{color:var(--ds-cream)!important}
+html header .hct>svg{
+  width:23px!important;height:23px!important;
+  stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;
+  overflow:visible;display:block;
+}
+html header .hct #bdg{
+  position:absolute!important;top:4px;inset-inline-end:-1px;
+  min-width:18px;height:18px;padding:0 4px;border-radius:999px;
+  background:#B4663C!important;color:#fff!important;
+  font:800 10.5px/1 Cairo,sans-serif!important;letter-spacing:0;
+  display:grid;place-items:center;direction:ltr;font-variant-numeric:tabular-nums;
+  box-shadow:0 0 0 2px #fff;transform-origin:50% 50%;
+}
+html header .hct #bdg[hidden]{display:none!important}
+
+/* drawer: weighted bloom out of the bag, settled close */
+#ds-cart .ds-dw-panel{transition:clip-path .46s cubic-bezier(.16,.84,.24,1)}
+#ds-cart:not(.on) .ds-dw-panel{transition:clip-path .3s cubic-bezier(.4,0,.62,1)}
+#ds-cart .ds-dw-panel>*{transition-delay:0s}
+#ds-cart.on .ds-dw-panel>*{transition-delay:.15s}
+#ds-cart .ds-dw-bg{transition:opacity .34s var(--ds-ease)}
+#ds-cart:not(.on) .ds-dw-bg{transition:opacity .26s var(--ds-ease)}
+/* a line that has just been added arrives once, not on every re-render */
+#ds-cart .ds-di.ds-new{animation:dsDiIn .36s cubic-bezier(.22,.78,.16,1) both}
+@keyframes dsDiIn{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  #ds-cart .ds-di.ds-new{animation:none!important}
+}
+
 </style>
 <style id="ds-admin">
 /* ============================================================
@@ -3124,6 +3190,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
       '<button type="button" class="ds-di-x" data-act="cr" data-id="' + esc2(i.k) + '" aria-label="حذف">✕</button>' +
       '</div>';
   }
+  var seenKeys = {};
   function renderDrawer() {
     if (!drawer) return;
     var st = cartState();
@@ -3136,6 +3203,16 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     }
     ft.style.display = '';
     list.innerHTML = st.list.map(itemHTML).join('');
+    var keys = {};
+    st.list.forEach(function (i) { keys[i.k] = 1; });
+    var fresh = Object.keys(keys).filter(function (k) { return !seenKeys[k]; });
+    seenKeys = keys;
+    if (fresh.length) {
+      var rows = list.querySelectorAll('.ds-di');
+      for (var r = 0; r < rows.length && r < st.list.length; r++) {
+        if (fresh.indexOf(String(st.list[r].k)) > -1) rows[r].classList.add('ds-new');
+      }
+    }
     var meter = '';
     if (st.free > 0) {
       var pct = Math.max(4, Math.min(100, (st.sub / st.free) * 100));
@@ -3267,6 +3344,17 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     var h = e.target && e.target.closest ? e.target.closest('#hmb') : null;
     if (h) bloomFrom(h);
   }, true);
+
+  /* the bag: a cleaner drawing at small size, same link and same badge */
+  function bagIcon() {
+    var sv = document.querySelector('header .hct > svg');
+    if (!sv || sv.getAttribute('data-ds-bag')) return;
+    sv.setAttribute('data-ds-bag', '1');
+    sv.setAttribute('viewBox', '0 0 24 24');
+    sv.innerHTML = '<path d="M6.2 8h11.6l-.9 10.9a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8L6.2 8Z"/>' +
+      '<path d="M9.2 8V6.6a2.8 2.8 0 0 1 5.6 0V8"/>';
+  }
+  bagIcon();
 
   /* emoji used as icons -> inline SVG (no dependency on an emoji font) */
   function iconPass() {
@@ -3722,6 +3810,159 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   var mo = new MutationObserver(move);
   mo.observe(document.documentElement, { childList: true, subtree: true });
   move();
+})();
+/* ============ product gallery: touch swipe ============
+   Presentation only. A horizontal drag moves the photo with the finger inside
+   a fixed overlay, then either completes to the neighbouring image or settles
+   back. The commit clicks his own arrow, so his state, the thumbnails and the
+   counter stay his. Vertical drags are left to the page (touch-action: pan-y). */
+(function () {
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var st = null, ov = null, aImg = null, bImg = null, idx = 0, sx = 0, sy = 0, dx = 0,
+    axis = null, lx = 0, lt = 0, vx = 0, W = 0, busy = false, dirNow = 0, hasNext = false;
+
+  function stageEl() { return document.querySelector('#app .pv .stage'); }
+  function thumbs() { return Array.prototype.slice.call(document.querySelectorAll('#app .pv .th .tb')); }
+  function curIdx() {
+    var t = thumbs();
+    for (var i = 0; i < t.length; i++) if (t[i].classList.contains('on')) return i;
+    return 0;
+  }
+  function srcOf(i) {
+    var t = thumbs()[i], im = t && t.querySelector('img');
+    return im ? im.getAttribute('src') : null;
+  }
+  function arrow(dir) {
+    var s = stageEl(); if (!s) return null;
+    var b = s.querySelectorAll('.ar'), want = dir > 0 ? '1' : '-1';
+    for (var i = 0; i < b.length; i++) if (b[i].getAttribute('data-k') === want) return b[i];
+    return null;
+  }
+  function place(el, x) { if (el) el.style.transform = 'translate3d(' + x + 'px,0,0)'; }
+
+  function buildOverlay() {
+    var s = stageEl(); if (!s) return false;
+    var im = s.querySelector('img'); if (!im) return false;
+    var r = s.getBoundingClientRect(), cs = getComputedStyle(s), ci = getComputedStyle(im);
+    ov = document.createElement('div');
+    ov.className = 'ds-sw-ov';
+    ov.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width +
+      'px;height:' + r.height + 'px;overflow:hidden;pointer-events:none;z-index:60;border-radius:' +
+      (cs.borderRadius || '0') + ';background:' + (cs.backgroundColor || '#fff');
+    var mk = function (src, x) {
+      var e = document.createElement('img');
+      e.src = src;
+      e.alt = '';
+      e.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:' + ci.objectFit + ';will-change:transform';
+      place(e, x);
+      ov.appendChild(e);
+      return e;
+    };
+    aImg = mk(im.currentSrc || im.src, 0);
+    bImg = null;
+    dirNow = 0; hasNext = false;
+    document.body.appendChild(ov);
+    return true;
+  }
+
+  function down(e) {
+    if (busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    var s = stageEl();
+    if (!s || !s.contains(e.target) || (e.target.closest && e.target.closest('.ar'))) return;
+    st = s; idx = curIdx();
+    W = s.getBoundingClientRect().width || 320;
+    sx = e.clientX; sy = e.clientY; dx = 0; axis = null; lx = e.clientX; lt = Date.now(); vx = 0;
+  }
+
+  function move(e) {
+    if (!st || busy) return;
+    var ax = e.clientX - sx, ay = e.clientY - sy;
+    if (!axis) {
+      if (Math.abs(ax) < 7 && Math.abs(ay) < 7) return;
+      axis = Math.abs(ax) > Math.abs(ay) * 1.15 ? 'x' : 'y';
+      if (axis !== 'x') return;
+      if (!buildOverlay()) { axis = null; return; }
+    }
+    dx = ax;
+    var dir = dx > 0 ? 1 : -1;
+    if (!hasNext || dir !== dirNow) {
+      var n = idx + dir, src = (n >= 0 && n < thumbs().length) ? srcOf(n) : null;
+      if (bImg && bImg.parentNode) bImg.parentNode.removeChild(bImg);
+      bImg = null; dirNow = dir; hasNext = false;
+      if (src) {
+        bImg = document.createElement('img');
+        bImg.src = src; bImg.alt = '';
+        bImg.style.cssText = aImg.style.cssText;
+        ov.appendChild(bImg);
+        hasNext = true;
+      }
+    }
+    var d = dx, max = W * 0.9;
+    if (!hasNext) d = Math.max(-W * 0.2, Math.min(W * 0.2, dx * 0.32));
+    if (Math.abs(d) > max) d = (d > 0 ? 1 : -1) * (max + (Math.abs(d) - max) * 0.16);
+    place(aImg, d);
+    place(bImg, d + (dir > 0 ? -W : W));
+    var now = Date.now(), dt = now - lt;
+    if (dt > 0) { vx = (e.clientX - lx) / dt; lx = e.clientX; lt = now; }
+  }
+
+  var selfClick = false;
+  function blockTap() {
+    var clicks = 1, touches = 1, timer;
+    function off() {
+      document.removeEventListener('click', onC, true);
+      document.removeEventListener('touchend', onT, true);
+      clearTimeout(timer);
+    }
+    function onC(e) {
+      if (selfClick) { selfClick = false; return; }        /* our own arrow click must go through */
+      e.stopPropagation(); e.preventDefault();
+      if (--clicks <= 0 && touches <= 0) off();
+    }
+    function onT(e) {
+      e.stopPropagation(); e.preventDefault();
+      if (--touches <= 0 && clicks <= 0) off();
+    }
+    document.addEventListener('click', onC, true);
+    document.addEventListener('touchend', onT, true);
+    timer = setTimeout(off, 700);
+  }
+
+  function end() {
+    if (!st) return;
+    var a = axis, d = dx, dir = d > 0 ? 1 : -1;
+    st = null; axis = null;
+    if (a !== 'x' || !ov) { if (ov) { ov.remove(); ov = null; } return; }
+    busy = true;
+    blockTap();                      /* a drag is not a tap: kill the click the browser fires after it */
+    var commit = hasNext && (Math.abs(d) > W * 0.2 || (Math.abs(vx) > 0.35 && vx * dir > 0));
+    var dur = RM ? 0 : (commit ? 330 : 270);
+    var ease = commit ? 'cubic-bezier(.18,.72,.16,1)' : 'cubic-bezier(.3,1.35,.5,1)';
+    var node = ov, A = aImg, B = bImg;
+    if (commit) {
+      var btn = arrow(dir);
+      selfClick = true;
+      if (btn) btn.click();          /* his state change happens under the overlay */
+      else { node.remove(); ov = null; busy = false; return; }
+    }
+    var finish = function () {
+      if (node && node.parentNode) node.remove();
+      ov = null; aImg = null; bImg = null; busy = false;
+    };
+    if (!dur) { finish(); return; }
+    A.style.transition = 'transform ' + dur + 'ms ' + ease;
+    if (B) B.style.transition = 'transform ' + dur + 'ms ' + ease;
+    requestAnimationFrame(function () {
+      if (commit) { place(A, dir > 0 ? W : -W); place(B, 0); }
+      else { place(A, 0); if (B) place(B, dir > 0 ? -W : W); }
+    });
+    setTimeout(finish, dur + 30);
+  }
+
+  document.addEventListener('pointerdown', down, { passive: true });
+  document.addEventListener('pointermove', move, { passive: true });
+  document.addEventListener('pointerup', end, { passive: true });
+  document.addEventListener('pointercancel', end, { passive: true });
 })();
 
 </script>
