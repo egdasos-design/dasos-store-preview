@@ -441,7 +441,7 @@ main{padding:22px 0 88px}
 
 /* ---------- header ---------- */
 header.top{
-  background:rgba(255,255,255,.86);
+  background:#fff;
   -webkit-backdrop-filter:saturate(160%) blur(14px);
   backdrop-filter:saturate(160%) blur(14px);
   border-bottom:1px solid var(--ds-line);
@@ -692,7 +692,7 @@ html .grid .card .qa:hover{background:var(--ds-copper)!important;color:#151210!i
 
 /* ---------- product page ---------- */
 .pv .inf .two{gap:10px;margin-top:22px;padding-top:22px;border-top:1px solid var(--ds-line)}
-.pv{gap:48px;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+@media(min-width:801px){.pv{gap:48px;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
 html .pv .gal .th{overflow-x:auto;padding-bottom:4px}
 html .pv .gal .th .tb{flex:0 0 62px!important;height:62px!important;border-radius:12px!important}
 html .stk{display:none}
@@ -1144,7 +1144,7 @@ html #app.ds-page{animation:dsPageIn .42s var(--ds-ease) both}
 
 /* ---------- glass refinement ---------- */
 header.top{
-  background:rgba(255,255,255,.82);
+  background:#fff;
   box-shadow:inset 0 -1px 0 rgba(23,19,15,.06),0 10px 30px -26px rgba(23,19,15,.5);
 }
 html .bb,html .stk{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 -10px 30px -26px rgba(23,19,15,.5)}
@@ -1247,6 +1247,384 @@ html.ds-lock #sc{display:none!important}
 /* colour swatches: the overlapping stack must stay inside the card (it used to spill past the edge) */
 html .grid .card .dts{display:flex;flex-wrap:wrap;gap:5px;padding:0;margin-bottom:8px;min-height:16px;justify-content:flex-start;overflow:hidden;max-width:100%}
 html .grid .card .dts i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(23,19,15,.18);box-shadow:none;margin:0;flex:0 0 auto}
+
+/* menu button: crisper icon, clean open/close state, comfortable tap target */
+html .hmb{width:44px;height:44px;border-radius:11px;background:transparent;border:0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .18s var(--ds-ease)}
+html .hmb:hover{background:rgba(23,19,15,.06)}
+html .hmb:active{background:rgba(23,19,15,.11)}
+html .hmb:focus-visible{outline:2px solid var(--ds-copper);outline-offset:2px}
+html .hmb i{display:block;width:18px;height:2px;border-radius:2px;background:#171310;transition:transform .26s var(--ds-ease),opacity .16s linear}
+html .hmb[aria-expanded="true"] i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+html .hmb[aria-expanded="true"] i:nth-child(2){opacity:0;transform:scaleX(.4)}
+html .hmb[aria-expanded="true"] i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* inline SVG icons replace emoji in the storefront chrome */
+html .dsi{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex:0 0 auto}
+html .dsi-w{display:inline-flex;align-items:center;justify-content:center;line-height:0}
+html .annb .dsi-w{margin-inline-end:6px}
+html .annb .dsi{width:13px;height:13px}
+html .btn .dsi,html .cp .dsi{width:15px;height:15px;vertical-align:-.18em}
+
+/* mobile menu opens with the same bloom as the cart drawer */
+html .mnb .mnp{
+  transform:none!important;
+  clip-path:circle(0px at var(--ds-mx,24px) var(--ds-my,28px));
+  transition:clip-path .42s cubic-bezier(.22,.8,.24,1);
+  will-change:clip-path;
+}
+@keyframes ds-menu-bloom{
+  from{clip-path:circle(0px at var(--ds-mx,24px) var(--ds-my,28px))}
+  to{clip-path:circle(var(--ds-mr,900px) at var(--ds-mx,24px) var(--ds-my,28px))}
+}
+html .mnb.on .mnp{clip-path:circle(var(--ds-mr,900px) at var(--ds-mx,24px) var(--ds-my,28px));animation:ds-menu-bloom .42s cubic-bezier(.22,.8,.24,1) both}
+html .mnb:not(.on) .mnp{pointer-events:none}
+@media(prefers-reduced-motion:reduce){html .mnb .mnp{clip-path:none!important;transition:none!important}}
+
+/* ============================================================
+   BUTTON SYSTEM — one vocabulary across the whole storefront.
+   Primary / secondary / quiet, 44px touch targets, real states.
+   Look only: nothing here changes what a control does.
+   ============================================================ */
+html .btn{
+  --bh:46px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:var(--bh);padding:0 22px;border-radius:13px;
+  font:inherit;font-size:15px;font-weight:650;letter-spacing:-.005em;line-height:1;
+  border:1px solid transparent;background:#171310;color:#fff;
+  text-decoration:none;cursor:pointer;
+  box-shadow:0 1px 2px rgba(23,19,15,.18),0 10px 22px -16px rgba(23,19,15,.75);
+  transition:background .16s var(--ds-ease),border-color .16s,box-shadow .2s var(--ds-ease),transform .16s var(--ds-ease),opacity .16s;
+  -webkit-tap-highlight-color:transparent;
+}
+html .btn:hover{background:#241f1a;box-shadow:0 2px 6px rgba(23,19,15,.2),0 16px 30px -20px rgba(23,19,15,.8);transform:translateY(-1px)}
+html .btn:active{transform:translateY(0) scale(.985);box-shadow:0 1px 2px rgba(23,19,15,.22)}
+html .btn:focus-visible{outline:2px solid var(--ds-copper,#c87a4e);outline-offset:3px}
+html .btn[disabled],html .btn:disabled,html .btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;filter:grayscale(.2)}
+html .btn.full{width:100%}
+html .btn .dsi{width:16px;height:16px}
+
+html .btn.o{background:transparent;color:#171310;border-color:rgba(23,19,15,.18);box-shadow:none}
+html .btn.o:hover{background:rgba(23,19,15,.055);border-color:rgba(23,19,15,.3);transform:translateY(-1px);box-shadow:0 6px 16px -14px rgba(23,19,15,.6)}
+html .btn.o:active{background:rgba(23,19,15,.09);transform:none}
+
+html .btn.dk{background:#151210;color:#fff}
+html .btn.rd{background:#b3261e;border-color:#b3261e;color:#fff;box-shadow:0 1px 2px rgba(179,38,30,.25),0 10px 22px -16px rgba(179,38,30,.8)}
+html .btn.rd:hover{background:#9c2019;border-color:#9c2019}
+
+/* quiet actions: delete, close, dismiss */
+html .rm,html .sgx,html .mnx,html .ds-di-x{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:36px;padding:0 10px;border:0;border-radius:10px;background:transparent;
+  color:#8a2b2b;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  transition:background .14s,color .14s;
+}
+html .rm:hover,html .sgx:hover,html .mnx:hover,html .ds-di-x:hover{background:rgba(179,38,30,.09)}
+html .rm:focus-visible,html .sgx:focus-visible,html .mnx:focus-visible,html .ds-di-x:focus-visible{outline:2px solid var(--ds-copper);outline-offset:2px}
+
+/* quantity stepper */
+html .qty{display:inline-flex;align-items:center;gap:2px;height:44px;padding:4px;border:1px solid rgba(23,19,15,.14);border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(23,19,15,.04)}
+html .qty button{width:34px;height:34px;min-width:34px;border:0;border-radius:50%;background:transparent;color:#171310;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .14s,transform .14s}
+html .qty button:hover{background:rgba(23,19,15,.08)}
+html .qty button:active{transform:scale(.9)}
+html .qty button:focus-visible{outline:2px solid var(--ds-copper);outline-offset:1px}
+html .qty span{min-width:26px;text-align:center;font-variant-numeric:tabular-nums;font-weight:650;font-size:14px}
+
+/* chips, quick actions, icon buttons */
+html .cp{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(23,19,15,.16);background:#fff;color:var(--ds-ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .14s,border-color .14s,transform .14s,box-shadow .18s}
+html .cp:hover{background:rgba(23,19,15,.045);border-color:rgba(23,19,15,.28);transform:translateY(-1px);box-shadow:0 6px 14px -12px rgba(23,19,15,.6)}
+html .cp:active{transform:none}
+html .cp:focus-visible{outline:2px solid var(--ds-copper);outline-offset:2px}
+html .qa{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;transition:transform .16s var(--ds-ease),background .16s,color .16s}
+html .qa:active{transform:scale(.92)}
+html .lgb{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(23,19,15,.16);background:#fff;color:var(--ds-ink);font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.04em;cursor:pointer;transition:background .14s,border-color .14s}
+html .lgb:hover{background:rgba(23,19,15,.05);border-color:rgba(23,19,15,.3)}
+html .lgb:focus-visible{outline:2px solid var(--ds-copper);outline-offset:2px}
+html .hct{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;transition:background .14s,transform .14s}
+html .hct:hover{background:rgba(23,19,15,.06)}
+html .hct:active{transform:scale(.94)}
+html .hct:focus-visible{outline:2px solid var(--ds-copper);outline-offset:2px}
+
+/* menu rows and drawer actions */
+html .mnp a{min-height:48px;display:flex;align-items:center;justify-content:flex-end;gap:10px;border-radius:12px;transition:background .14s,padding-inline-end .14s}
+html .mnp a:hover{background:rgba(23,19,15,.05)}
+html .mnp a:active{background:rgba(23,19,15,.09)}
+html .mnp a:focus-visible{outline:2px solid var(--ds-copper);outline-offset:-2px}
+html #ds-cart .ds-dw-ft .ds-btn,html #ds-cart .ds-dw-ft a{min-height:48px;border-radius:13px}
+html .empty .btn{min-height:48px;padding:0 26px}
+@media(max-width:520px){html .btn{font-size:14.5px;padding:0 18px}}
+
+/* hard-stop: his theme paints some buttons white-on-white */
+html .btn:not(.o):not(.rd):not(.dk){background:#171310!important;border-color:#171310!important;color:#fff!important}
+html .btn:not(.o):not(.rd):not(.dk):hover{background:#241f1a!important;border-color:#241f1a!important}
+html .btn:not(.o):not(.rd):not(.dk) *{color:#fff!important}
+html .btn.o{background:transparent!important;color:#171310!important;border-color:rgba(23,19,15,.18)!important}
+html .btn.o:hover{background:rgba(23,19,15,.055)!important;border-color:rgba(23,19,15,.3)!important}
+html .btn.o *{color:inherit!important}
+html .btn.rd{background:#b3261e!important;border-color:#b3261e!important;color:#fff!important}
+html .lgb{color:#171310!important;background:#fff!important;border-color:rgba(23,19,15,.16)!important}
+html .lgb:hover{background:rgba(23,19,15,.05)!important}
+
+/* ---------- order confirmation: one clear primary ---------- */
+.done{display:flex;flex-direction:column;align-items:center}
+.done .lp{width:100%}
+.done .btn{width:100%;max-width:360px;margin:0}
+.done .btn+.btn{margin-top:10px}
+html #app .done a.btn:last-of-type{background:#fff!important;color:#171310!important;border:1px solid rgba(23,19,15,.16)!important;box-shadow:none!important}
+html #app .done a.btn:last-of-type:hover{background:#f6f3ee!important;border-color:rgba(23,19,15,.28)!important}
+.done .ok{color:var(--ds-copper)}
+
+</style>
+<style id="ds-admin">
+/* ============================================================
+   DASOS back office — Shopify-style admin skin.
+   Scope: html.ds-admin only. Look and layout only; nothing here
+   changes data, auth, routing, status values or Firebase calls.
+   ============================================================ */
+html.ds-admin{
+  --a-bg:#f1f1f1;
+  --a-surface:#ffffff;
+  --a-line:#e3e3e3;
+  --a-line2:#d4d4d4;
+  --a-ink:#303030;
+  --a-ink2:#616161;
+  --a-ink3:#8a8a8a;
+  --a-dark:#1a1a1a;
+  --a-hover:#f7f7f7;
+  --a-radius:12px;
+  --a-side:232px;
+  --a-top:56px;
+  --a-font:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Sans Arabic","Helvetica Neue",Arial,sans-serif;
+  background:var(--a-bg)!important;
+}
+html.ds-admin body{background:var(--a-bg)!important;color:var(--a-ink)!important;font-family:var(--a-font);-webkit-font-smoothing:antialiased}
+html.ds-admin #annb,html.ds-admin header.top,html.ds-admin footer,html.ds-admin #mnb{display:none!important}
+html.ds-admin main#app{
+  max-width:none!important;width:auto!important;margin:0!important;padding:0!important;
+  min-height:100vh;background:var(--a-bg)!important;overflow:visible!important;
+}
+html.ds-admin main#app::before,html.ds-admin #ds-route-line{display:none!important}
+
+/* ---------- shell ---------- */
+html.ds-admin #ab{
+  padding:calc(var(--a-top) + 20px) 24px 64px;
+  max-width:1180px;margin:0 auto;
+}
+@media(min-width:1024px){
+  html.ds-admin #ab{padding-right:calc(var(--a-side) + 28px);padding-left:28px;max-width:none;margin:0}
+}
+
+/* ---------- top bar ---------- */
+html.ds-admin #app .adb,html.ds-admin .adb{
+  display:flex!important;align-items:center;gap:12px;
+  position:fixed;top:0;right:0;left:0;height:var(--a-top);z-index:70;
+  background:var(--a-surface);border-bottom:1px solid var(--a-line);
+  padding:0 16px;margin:0!important;
+}
+@media(min-width:1024px){html.ds-admin .adb{right:var(--a-side);padding:0 24px}}
+html.ds-admin .adb>b{font-size:15px;font-weight:650;letter-spacing:-.01em;color:var(--a-ink);white-space:nowrap}
+html.ds-admin .adb>a.mu{order:3;margin-inline-start:auto;font-size:13px;color:var(--a-ink2)!important;text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap}
+html.ds-admin .adb>a.mu:hover{background:var(--a-hover);color:var(--a-ink)!important}
+html.ds-admin .adb .adm{
+  display:none;width:36px;height:36px;border:0;border-radius:8px;background:transparent;
+  font-size:17px;line-height:1;color:var(--a-ink);cursor:pointer
+}
+html.ds-admin .adb .adm:hover{background:var(--a-hover)}
+@media(max-width:1023px){html.ds-admin .adb .adm{display:inline-flex;align-items:center;justify-content:center}}
+
+/* search + store chip injected by the skin */
+html.ds-admin .ds-asrch{order:2;display:flex;align-items:center;gap:8px;flex:1;max-width:520px;height:34px;padding:0 10px;background:#f1f1f1;border:1px solid transparent;border-radius:9px;transition:background .15s,border-color .15s}
+html.ds-admin .ds-asrch:focus-within{background:#fff;border-color:var(--a-line2)}
+html.ds-admin .ds-asrch svg{flex:0 0 auto;opacity:.55}
+html.ds-admin .ds-asrch input{flex:1;border:0;background:transparent;outline:none;font:inherit;font-size:13.5px;color:var(--a-ink);min-width:0}
+html.ds-admin .ds-asrch input::placeholder{color:var(--a-ink3)}
+html.ds-admin .ds-astore{order:4;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--a-ink2);white-space:nowrap}
+html.ds-admin .ds-astore b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:var(--a-dark);color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em}
+
+/* ---------- sidebar ---------- */
+html.ds-admin .adr{position:fixed;top:0;right:0;bottom:0;left:auto;width:var(--a-side);z-index:80;pointer-events:none}
+html.ds-admin .adr-bg{display:none!important}
+html.ds-admin .adr-p{
+  pointer-events:auto;position:static!important;transform:none!important;opacity:1!important;
+  width:auto!important;height:100vh;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--a-surface)!important;border:0;border-left:1px solid var(--a-line);
+  box-shadow:none!important;padding:14px 10px 20px;display:block!important;
+}
+html.ds-admin .adr-x{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;border-bottom:1px solid var(--a-line);margin-bottom:10px}
+html.ds-admin .adr-x b{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--a-ink)}
+html.ds-admin .adr-x button{display:none}
+html.ds-admin .adr-i{
+  display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;margin:1px 0;
+  border:0;border-radius:8px;background:transparent;cursor:pointer;text-align:start;
+  font:inherit;font-size:13.5px;font-weight:500;color:var(--a-ink2);line-height:1.35;
+  transition:background .12s,color .12s;
+}
+html.ds-admin .adr-i span{font-size:15px;line-height:1;width:20px;text-align:center;flex:0 0 auto;filter:grayscale(1) opacity(.8)}
+html.ds-admin .adr-i:hover{background:var(--a-hover);color:var(--a-ink)}
+html.ds-admin .adr-i.a{background:#f1f1f1;color:var(--a-ink);font-weight:650}
+html.ds-admin .adr-i.a span{filter:none}
+html.ds-admin .adr-p>div:not(.adr-x):not(.adr-f){margin-top:6px}
+html.ds-admin .adr-p>div>button:first-child:not(.adr-i){width:100%;display:flex;align-items:center;gap:10px;padding:7px 10px;border:0;background:transparent;border-radius:8px;font:inherit;font-size:13.5px;font-weight:500;color:var(--a-ink2);cursor:pointer;text-align:start}
+html.ds-admin .adr-p>div>button:first-child:not(.adr-i):hover{background:var(--a-hover);color:var(--a-ink)}
+html.ds-admin .adr-p>div>button.adr-i{padding-inline-start:38px;font-size:13px;font-weight:450;color:var(--a-ink2)}
+html.ds-admin .adr-f{margin-top:14px;padding-top:12px;border-top:1px solid var(--a-line)}
+html.ds-admin .adr-f a,html.ds-admin .adr-f button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:13.5px;color:var(--a-ink2);text-decoration:none;cursor:pointer}
+html.ds-admin .adr-f a:hover,html.ds-admin .adr-f button:hover{background:var(--a-hover);color:var(--a-ink)}
+@media(max-width:1023px){
+  html.ds-admin .adr{pointer-events:auto;width:100%;left:0}
+  html.ds-admin .adr-p{position:fixed!important;top:0;right:0;bottom:0;width:min(280px,84vw);height:100vh;transform:translateX(100%)!important;transition:transform .26s cubic-bezier(.32,.72,0,1);box-shadow:-12px 0 40px -20px rgba(0,0,0,.4)!important;z-index:90}
+  html.ds-admin .adr.on .adr-p{transform:none!important}
+  html.ds-admin .adr-x button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin-inline-start:auto;border:0;border-radius:8px;background:var(--a-hover);font-size:14px;cursor:pointer}
+  html.ds-admin .adr-bg{display:block!important;position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+  html.ds-admin .adr.on .adr-bg{opacity:1;pointer-events:auto}
+}
+
+/* ---------- cards, KPIs ---------- */
+html.ds-admin .adg{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:12px;margin:0 0 18px}
+html.ds-admin .adg .box,html.ds-admin .stats .box{
+  background:var(--a-surface)!important;border:1px solid var(--a-line)!important;border-radius:var(--a-radius)!important;
+  box-shadow:0 1px 0 rgba(0,0,0,.03),0 1px 2px rgba(0,0,0,.04)!important;
+  padding:14px 16px!important;text-align:start;display:flex;flex-direction:column-reverse;gap:6px;
+  color:var(--a-ink);font:inherit;cursor:pointer;transition:border-color .12s,box-shadow .12s,transform .12s;
+}
+html.ds-admin .adg .box:hover,html.ds-admin .stats .box:hover{border-color:var(--a-line2)!important;box-shadow:0 1px 3px rgba(0,0,0,.08)!important}
+html.ds-admin .adg .box b,html.ds-admin .stats .box b{font-size:23px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--a-ink)}
+html.ds-admin .adg .box span,html.ds-admin .stats .box small{font-size:12.5px;font-weight:500;color:var(--a-ink2)!important;line-height:1.3}
+html.ds-admin .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 18px}
+
+html.ds-admin .box{
+  background:var(--a-surface);border:1px solid var(--a-line);border-radius:var(--a-radius);
+  box-shadow:0 1px 0 rgba(0,0,0,.03),0 1px 2px rgba(0,0,0,.04);
+}
+html.ds-admin .h3{font-size:15px;font-weight:650;letter-spacing:-.01em;color:var(--a-ink);margin:26px 0 10px}
+html.ds-admin .mu{color:var(--a-ink2)!important;font-size:13px}
+html.ds-admin .err{background:#fff4f4;border:1px solid #f0c9c9;color:#8a2b2b;border-radius:10px;padding:10px 14px;font-size:13px;margin:0 0 14px}
+
+/* ---------- order rows as a dense table ---------- */
+html.ds-admin .box.ord{
+  padding:12px 16px!important;margin:0 0 8px;border-radius:10px!important;
+  display:grid;gap:6px;transition:background .12s,border-color .12s;
+}
+html.ds-admin .box.ord:hover{background:var(--a-hover);border-color:var(--a-line2)}
+html.ds-admin .box.ord .kv{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+html.ds-admin .box.ord .kv b{font-weight:650;font-size:13.5px;letter-spacing:.01em}
+html.ds-admin .box.ord p{margin:0;font-size:12.5px;line-height:1.5;color:var(--a-ink2)}
+html.ds-admin .box.ord select{
+  appearance:none;-webkit-appearance:none;border:1px solid var(--a-line2);background:#f6f6f6;
+  border-radius:999px;font:inherit;font-size:12px;font-weight:550;color:var(--a-ink);
+  padding:4px 26px 4px 11px;cursor:pointer;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23616161' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:left 9px center;
+}
+html.ds-admin .box.ord select:hover{background-color:#efefef}
+html.ds-admin .box.ord img.tn{width:40px;height:40px;border-radius:8px;object-fit:cover;border:1px solid var(--a-line)}
+html.ds-admin .box.ord .rm{border:0;background:transparent;color:#8a2b2b;font:inherit;font-size:12.5px;cursor:pointer;padding:4px 8px;border-radius:7px}
+html.ds-admin .box.ord .rm:hover{background:#fdecec}
+
+/* ---------- chips ---------- */
+html.ds-admin .chips2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+html.ds-admin .chips2 .cp{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  background:var(--a-surface);border:1px solid var(--a-line2);font:inherit;font-size:12.5px;font-weight:550;
+  color:var(--a-ink);cursor:pointer;transition:background .12s,border-color .12s;
+}
+html.ds-admin .chips2 .cp:hover{background:var(--a-hover);border-color:#b5b5b5}
+
+/* ---------- home dashboard blocks ---------- */
+html.ds-admin #dh{display:grid;gap:16px;background:transparent!important}
+html.ds-admin #dh .top{
+  background:var(--a-surface);border:1px solid var(--a-line);border-radius:var(--a-radius);
+  padding:18px 20px;display:flex;align-items:center;gap:14px;
+}
+html.ds-admin #dh .top .av{width:40px;height:40px;border-radius:10px;background:var(--a-dark);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+html.ds-admin #dh .mt,html.ds-admin #dh .sheet,html.ds-admin #dh .pills{
+  background:var(--a-surface);border:1px solid var(--a-line);border-radius:var(--a-radius);
+  padding:16px 18px;box-shadow:0 1px 0 rgba(0,0,0,.03);
+}
+html.ds-admin #dh .sheet{border-radius:var(--a-radius)}
+html.ds-admin #dh .sheet .box{border:1px solid var(--a-line);border-radius:10px;padding:12px 14px;background:#fbfbfb}
+html.ds-admin #dh h2,html.ds-admin #dh h3{font-size:16px;font-weight:650;letter-spacing:-.01em}
+html.ds-admin svg text{font-family:var(--a-font)}
+
+/* ---------- generic admin forms/tables ---------- */
+html.ds-admin #ab .row,html.ds-admin #ab .fld{margin-bottom:12px}
+html.ds-admin #ab input:not([type=color]),html.ds-admin #ab select,html.ds-admin #ab textarea{
+  border:1px solid var(--a-line2);border-radius:9px;background:#fff;font:inherit;font-size:13.5px;color:var(--a-ink);padding:8px 10px;
+}
+html.ds-admin #ab input:not([type=color]):focus,html.ds-admin #ab select:focus,html.ds-admin #ab textarea:focus{outline:2px solid #9c9c9c;outline-offset:-1px;border-color:var(--a-line2)}
+html.ds-admin #ab .btn{border-radius:9px;font-size:13.5px;font-weight:600;padding:8px 14px}
+html.ds-admin #ab .btn:not(.o){background:var(--a-dark);color:#fff;border:1px solid var(--a-dark)}
+html.ds-admin #ab .btn.o{background:#fff;color:var(--a-ink);border:1px solid var(--a-line2)}
+html.ds-admin #ab label{font-size:13px;font-weight:550;color:var(--a-ink2)}
+
+/* bottom pill nav: gone on desktop, a clean white bar on phones */
+html.ds-admin #nb{z-index:75!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;
+  background:var(--a-surface)!important;border-top:1px solid var(--a-line)!important;border-radius:0!important;
+  box-shadow:0 -1px 3px rgba(0,0,0,.05)!important;height:58px!important;padding:0 6px!important}
+html.ds-admin #nb a,html.ds-admin #nb button{color:var(--a-ink2)!important;border-radius:9px!important}
+html.ds-admin #nb a.on,html.ds-admin #nb a.a,html.ds-admin #nb .on{color:var(--a-ink)!important;background:#f1f1f1!important}
+@media(min-width:1024px){html.ds-admin #nb{display:none!important}}
+@media(max-width:1023px){html.ds-admin #ab{padding-bottom:86px}}
+
+/* ---- his custom dashboard (#dh): flip it to the light admin palette ---- */
+html.ds-admin #dh,html.ds-admin #dh *{color:var(--a-ink)!important;border-color:var(--a-line)}
+html.ds-admin #dh .top{background:var(--a-surface)!important;border:1px solid var(--a-line)!important;border-radius:var(--a-radius)!important;padding:14px 18px!important;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+html.ds-admin #dh .top .av,html.ds-admin #dh .av{background:var(--a-dark)!important;color:#fff!important}
+html.ds-admin #dh .mt,html.ds-admin #dh .sheet,html.ds-admin #dh .pills{background:var(--a-surface)!important;border:1px solid var(--a-line)!important;border-radius:var(--a-radius)!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important}
+html.ds-admin #dh .mt{padding:8px 6px!important}
+html.ds-admin #dh .mt svg{background:transparent!important}
+html.ds-admin #dh .mt svg text,html.ds-admin #dh .mt svg tspan{fill:var(--a-ink2)!important;color:var(--a-ink2)!important}
+html.ds-admin #dh .sheet{padding:16px 18px!important}
+html.ds-admin #dh .sheet h2,html.ds-admin #dh .sheet h3{color:var(--a-ink)!important}
+html.ds-admin #dh .pills{display:flex!important;gap:10px;flex-wrap:wrap;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html.ds-admin #dh .pills>*{flex:1 1 170px;background:var(--a-surface);border:1px solid var(--a-line);border-radius:var(--a-radius);padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+html.ds-admin #dh .pills .on,html.ds-admin #dh .pills .a,html.ds-admin #dh .pills [aria-pressed="true"]{background:var(--a-dark)!important;border-color:var(--a-dark)!important}
+html.ds-admin #dh .pills .on *,html.ds-admin #dh .pills .a *,html.ds-admin #dh .pills [aria-pressed="true"] *{color:#fff!important}
+html.ds-admin #dh .box{background:var(--a-surface)!important;border:1px solid var(--a-line)!important;border-radius:10px!important}
+html.ds-admin #dh .btn,html.ds-admin #ab .btn{width:auto!important}
+html.ds-admin #dh .btn:not(.o){background:var(--a-dark)!important;color:#fff!important;border:1px solid var(--a-dark)!important;border-radius:9px!important;padding:8px 14px!important;font-size:13px!important;font-weight:600}
+html.ds-admin #dh .btn.o{background:#fff!important;color:var(--a-ink)!important;border:1px solid var(--a-line2)!important;border-radius:9px!important;padding:8px 14px!important;font-size:13px!important}
+
+/* tighter order rows */
+html.ds-admin .box.ord{padding:14px 16px!important;gap:4px}
+html.ds-admin .box.ord p{margin:2px 0 6px!important}
+html.ds-admin .box.ord .btn{width:auto!important;align-self:flex-start;margin:6px 0!important;border-radius:9px!important;padding:7px 14px!important;font-size:13px!important;font-weight:600}
+html.ds-admin .box.ord .btn:not(.o){background:var(--a-dark)!important;color:#fff!important}
+
+/* chart svg is a sibling of the card in his markup */
+html.ds-admin #dh>svg{background:var(--a-surface)!important;border:1px solid var(--a-line);border-radius:var(--a-radius);box-shadow:0 1px 2px rgba(0,0,0,.04);width:100%!important;height:auto!important;box-sizing:border-box;padding:10px 6px}
+html.ds-admin #dh>svg text{fill:var(--a-ink2)!important}
+/* uniform light KPI tiles: no dark tile with unreadable text */
+html.ds-admin #dh .pills>*,html.ds-admin #dh .pills>*.on,html.ds-admin #dh .pills>*.a,html.ds-admin #dh .pills>*[aria-pressed="true"]{
+  background:var(--a-surface)!important;border:1px solid var(--a-line)!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important}
+html.ds-admin #dh .pills>*,html.ds-admin #dh .pills>* *,html.ds-admin #dh .pills>*.on *,html.ds-admin #dh .pills>*.a *{color:var(--a-ink)!important}
+html.ds-admin #dh .pills>* b,html.ds-admin #dh .pills>*.on b{font-variant-numeric:tabular-nums}
+html.ds-admin #dh button.on,html.ds-admin #dh .on{background:var(--a-surface)!important;border:1px solid var(--a-line)!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important}
+html.ds-admin #dh button.on,html.ds-admin #dh button.on *,html.ds-admin #dh .on *{color:var(--a-ink)!important}
+@media(max-width:1023px){
+  html.ds-admin .ds-asrch{flex:1 1 auto;min-width:0;max-width:none;order:2}
+  html.ds-admin .ds-astore{display:none!important}
+  html.ds-admin .adb{gap:8px;padding:0 10px}
+  html.ds-admin .adb>b{font-size:14px;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+  html.ds-admin .adb>a.mu{font-size:12px;padding:5px 6px}
+  html.ds-admin #ab{padding:calc(var(--a-top) + 14px) 14px 90px}
+}
+
+/* inline SVG icons replace emoji everywhere */
+html .dsi{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex:0 0 auto}
+html .dsi-w{display:inline-flex;align-items:center;justify-content:center;line-height:0}
+html.ds-admin .adr-i .dsi-w{width:20px;height:18px}
+html.ds-admin .adr-i .dsi-w .dsi{width:16px;height:16px}
+html.ds-admin .adr-p>div>button:first-child:not(.adr-i) .dsi-w{width:20px;height:18px}
+html.ds-admin .adr-f .dsi-w{width:20px;height:18px}
+html.ds-admin .btn .dsi-w,html.ds-admin #dh .btn .dsi-w{margin-inline-end:5px}
+html.ds-admin .btn .dsi,html.ds-admin #dh .btn .dsi{width:14px;height:14px;vertical-align:-.2em}
+
+/* compact chart card + normal-size KPI tiles */
+html.ds-admin #dh>svg{height:240px!important;max-height:240px;width:100%!important;padding:8px 4px}
+html.ds-admin #dh .pills>*{padding:12px 14px}
+html.ds-admin #dh .pills b,html.ds-admin #dh .pills strong{font-size:18px;font-weight:650}
+html.ds-admin .adg .box b,html.ds-admin .stats .box b{font-size:21px}
+html.ds-admin .adg .box,html.ds-admin .stats .box{padding:13px 15px!important}
 
 </style>
 </head><body>
@@ -1945,7 +2323,158 @@ new MutationObserver(fix).observe(app,{childList:true,subtree:true});fix();
 document.addEventListener('click',e=>{if(e.target.closest('[data-ad="out"],[data-a="out"]'))auth.signOut().then(()=>auth.signInAnonymously())},true);
 addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.signOut().then(()=>auth.signInAnonymously())});
 })();
-</script><script>(()=>{const o=window.claude&&claude.use;if(!o)return;claude.use=async n=>n!=='assets'?o(n):{upload:async f=>{const t=await DZFB.auth.currentUser.getIdToken();const r=await fetch('/upload',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':f.type},body:f});if(!r.ok)throw new Error(r.status);return r.json()}}})()</script><script src="https://store.dasos-eg.workers.dev/dzx.js"></script><script id="ds-motion">
+</script><script>(()=>{const o=window.claude&&claude.use;if(!o)return;claude.use=async n=>n!=='assets'?o(n):{upload:async f=>{const t=await DZFB.auth.currentUser.getIdToken();const r=await fetch('/upload',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':f.type},body:f});if(!r.ok)throw new Error(r.status);return r.json()}}})()</script><script src="https://store.dasos-eg.workers.dev/dzx.js"></script><script id="ds-icons">
+/* Inline SVG icon set — replaces emoji used as icons so nothing depends on an emoji font. */
+(function () {
+  var S = function (d, extra) {
+    return '<svg class="dsi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + (extra || '') + '</svg>';
+  };
+  var I = {
+    home: '<path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.8 9.6V20.5h12.4V9.6"/>',
+    inbox: '<path d="M3.5 13.2h4.2l1.6 2.6h5.4l1.6-2.6h4.2"/><path d="M5.4 13.2 7.2 4.5h9.6l1.8 8.7v7.3H5.4z"/>',
+    tag: '<path d="M4 4.5h6.4l9.1 9.1-5.9 5.9L4.5 10.4z"/><circle cx="8.2" cy="8.2" r="1.3"/>',
+    users: '<circle cx="9.2" cy="8.2" r="3.1"/><path d="M3.6 20c0-3.1 2.5-5.6 5.6-5.6S14.8 16.9 14.8 20"/><path d="M16.2 5.6a3.1 3.1 0 0 1 0 5.4"/><path d="M17.6 20c0-2.4-.9-4.3-2.4-5.3"/>',
+    percent: '<path d="M5.5 18.5 18.5 5.5"/><circle cx="7.8" cy="7.8" r="2.1"/><circle cx="16.2" cy="16.2" r="2.1"/>',
+    folder: '<path d="M3.5 7.5h5.6l1.9 2.4h9.5v10.6H3.5z"/>',
+    megaphone: '<path d="M4 10.2v3.6l3.2.9V9.3z"/><path d="M7.2 9.3 19 5.2v13.6L7.2 14.7"/><path d="M10 15.2v4.1h2.9v-3.4"/>',
+    chart: '<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 17v-5"/><path d="M12.5 17V8.5"/><path d="M17 17v-8"/>',
+    store: '<path d="M4.5 9.5h15v10.9h-15z"/><path d="M3.4 9.5 5.2 4.2h13.6l1.8 5.3"/><path d="M9.4 20.4v-5.9h5.2v5.9"/>',
+    logout: '<path d="M13.8 4.2H6v15.6h7.8"/><path d="M11 12h10"/><path d="M18 8.6 21.4 12 18 15.4"/>',
+    cart: '<path d="M3.4 4.5h2.3l2.5 10.2h9.2l2.2-7.4H6.4"/><circle cx="9.4" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+    gift: '<rect x="3.4" y="8.6" width="17.2" height="11.8" rx="1.6"/><path d="M3.4 12.8h17.2M12 8.6v11.8"/><path d="M12 8.6C10.4 5.4 8 4.4 7 5.6s.6 3 5 3c4.4 0 6-1.8 5-3s-3.4-.2-5 3z"/>',
+    truck: '<path d="M2.8 6.6h10.4v9.2H2.8z"/><path d="M13.2 10h3.6l3.4 3.3v2.5h-7z"/><circle cx="6.8" cy="18.4" r="1.5"/><circle cx="16.8" cy="18.4" r="1.5"/>',
+    package: '<path d="M12 3.2 3.6 7.4v9.2L12 20.8l8.4-4.2V7.4z"/><path d="M3.6 7.4 12 11.6l8.4-4.2M12 11.6v9.2"/>',
+    user: '<circle cx="12" cy="8.4" r="3.4"/><path d="M5.4 20c0-3.6 3-6.2 6.6-6.2S18.6 16.4 18.6 20"/>',
+    palette: '<circle cx="12" cy="12" r="8.2"/><circle cx="9.2" cy="9.4" r="1"/><circle cx="14.8" cy="9.4" r="1"/><circle cx="9.4" cy="14.8" r="1"/>',
+    sparkle: '<path d="M12 3.6 13.9 9 19.4 10.9 13.9 12.8 12 18.2 10.1 12.8 4.6 10.9 10.1 9z"/><path d="M18.4 16.2 19.2 18.4 21.4 19.2 19.2 20 18.4 22.2 17.6 20 15.4 19.2 17.6 18.4z"/>',
+    bag: '<path d="M5.6 8h12.8l1 12.2H4.6z"/><path d="M9 8V6.4a3 3 0 0 1 6 0V8"/>',
+    star: '<path d="m12 4.2 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 9.9l5.4-.8z"/>',
+    handshake: '<path d="M3 12.4l3.4-3.4 3.2 3.2 2.4-2.4 2.4 2.4 3.2-3.2L21 12.4"/><path d="M6.4 9 9.6 5.8l2.4 2.4 2.4-2.4L17.6 9"/>',
+    flame: '<path d="M12 3.6c3.4 3.2 5.4 5.8 5.4 8.6A5.4 5.4 0 0 1 12 17.6a5.4 5.4 0 0 1-5.4-5.4c0-1.6.7-3 1.8-4.3.5 1 1.2 1.7 2 2 0-2.2.7-4.2 1.6-6.3z"/>',
+    bolt: '<path d="M13.4 3.4 6.6 13.2h4.2l-.8 7.4 7-10h-4.4z"/>',
+    building: '<path d="M5.4 20.4V5.2h9v15.2"/><path d="M14.4 10h4.2v10.4"/><path d="M8.2 8.6h3.2M8.2 12h3.2M8.2 15.4h3.2"/>',
+    money: '<rect x="3.2" y="6.6" width="17.6" height="10.8" rx="1.6"/><circle cx="12" cy="12" r="2.6"/>',
+    bell: '<path d="M6.4 16.4V10a5.6 5.6 0 1 1 11.2 0v6.4l1.8 1.9H4.6z"/><path d="M10 20.2a2 2 0 0 0 4 0"/>',
+    chat: '<path d="M4 5.4h16v10.2H12l-4.6 3.6v-3.6H4z"/>',
+    phone: '<rect x="7" y="3.2" width="10" height="17.6" rx="2"/><path d="M10.6 18.4h2.8"/>',
+    close: '<path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8"/>',
+    upload: '<path d="M12 16.4V5.2"/><path d="M8 9.2 12 5.2l4 4"/><path d="M4.4 19.2h15.2"/>',
+    download: '<path d="M12 4.6v11.2"/><path d="M8 11.8l4 4 4-4"/><path d="M4.4 19.2h15.2"/>',
+    printer: '<path d="M7 9.2V4.4h10v4.8"/><rect x="3.6" y="9.2" width="16.8" height="7.4" rx="1.4"/><path d="M7 14.6h10v5H7z"/>',
+    mail: '<rect x="3.2" y="5.6" width="17.6" height="12.8" rx="1.6"/><path d="m4.2 7 7.8 6 7.8-6"/>',
+    heart: '<path d="M12 20.2S4.2 15.6 4.2 10.2a3.9 3.9 0 0 1 7.8-1 3.9 3.9 0 0 1 7.8 1c0 5.4-7.8 10-7.8 10z"/>',
+    camera: '<rect x="3.4" y="7" width="17.2" height="12.4" rx="2"/><circle cx="12" cy="13.2" r="3.2"/><path d="M9 7l1.4-2.4h3.2L15 7"/>',
+    warn: '<path d="M12 4.2 21 19.8H3z"/><path d="M12 9.6v4.6M12 17.2v.2"/>',
+    door: '<path d="M6 20.4V4.2h9.6v16.2"/><path d="M15.6 12h3.4"/><circle cx="12.6" cy="12" r=".7" fill="currentColor" stroke="none"/>',
+    pencil: '<path d="M4.4 19.6l1-3.9L16.2 5l2.8 2.8L8.2 18.6z"/>',
+    film: '<rect x="3.4" y="5.2" width="17.2" height="13.6" rx="2"/><path d="M8.2 5.2v13.6M15.8 5.2v13.6M3.4 12h17.2"/>',
+    ruler: '<rect x="2.8" y="8.4" width="18.4" height="7.2" rx="1.2"/><path d="M7 8.4v3M11 8.4v4.2M15 8.4v3M19 8.4v4.2"/>',
+    hand: '<path d="M8.4 12.2V6.4a1.5 1.5 0 0 1 3 0v5M11.4 11.4V5.6a1.5 1.5 0 0 1 3 0v5.8M14.4 11.4V7a1.5 1.5 0 0 1 3 0v7.4a5.6 5.6 0 0 1-5.6 5.6h-1a4.4 4.4 0 0 1-3.4-1.7l-2.4-3a1.5 1.5 0 0 1 2.3-1.9l1.5 1.6"/>',
+    sponge: '<rect x="4.2" y="9.6" width="15.6" height="9.6" rx="2"/><path d="M8 9.6V6.2h8v3.4"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    check: '<path d="M5 12.6 9.4 17 19 6.6"/>',
+    plus: '<path d="M12 5.2v13.6M5.2 12h13.6"/>',
+    search: '<circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4.4-4.4"/>',
+    trash: '<path d="M4.4 7.2h15.2"/><path d="M9.4 7.2V4.4h5.2v2.8"/><path d="M6.6 7.2l.9 12.4h9l.9-12.4"/>',
+    whatsapp: '<path d="M20.2 11.8a8.2 8.2 0 0 1-12.2 7.2L4 20.2l1.2-3.9a8.2 8.2 0 1 1 15-4.5z"/><path d="M9.2 9.4c0 3 2.4 5.4 5.4 5.4"/>',
+    image: '<rect x="3.4" y="5.2" width="17.2" height="13.6" rx="2"/><circle cx="8.6" cy="10" r="1.4"/><path d="m4.6 17.4 4.8-4.4 3.2 2.8 3-2.6 3.8 3.6"/>',
+    link: '<path d="M9.4 14.6 14.6 9.4"/><path d="M11 6.6 13 4.6a3.6 3.6 0 0 1 5.1 5.1l-2 2"/><path d="M13 17.4l-2 2a3.6 3.6 0 0 1-5.1-5.1l2-2"/>',
+    settings: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.4v3M12 17.6v3M3.4 12h3M17.6 12h3M6 6l2.1 2.1M15.9 15.9 18 18M18 6l-2.1 2.1M8.1 15.9 6 18"/>',
+    eye: '<path d="M2.4 12S6 6.2 12 6.2 21.6 12 21.6 12 18 17.8 12 17.8 2.4 12 2.4 12z"/><circle cx="12" cy="12" r="2.6"/>',
+    lock: '<rect x="5.2" y="10.4" width="13.6" height="9.6" rx="2"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/>',
+    card: '<rect x="2.8" y="5.8" width="18.4" height="12.4" rx="2"/><path d="M2.8 10h18.4M6.4 14.4h3.6"/>',
+    arrow: '<path d="M8 16 16 8"/><path d="M9.6 8H16v6.4"/>',
+    dot: '<circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/>'
+  };
+  var MAP = {
+    '\u{1F3E0}': 'home', '\u{1F3E1}': 'home',
+    '\u{1F4E5}': 'inbox', '\u{1F4E4}': 'upload', '\u{1F4E6}': 'package',
+    '\u{1F3F7}': 'tag', '\u{FF05}': 'percent', '\u{1F464}': 'user', '\u{1F465}': 'users',
+    '\u{1F5C2}': 'folder', '\u{1F4C1}': 'folder', '\u{1F4C2}': 'folder',
+    '\u{1F4E3}': 'megaphone', '\u{1F4CA}': 'chart', '\u{1F4C8}': 'chart', '\u{1F3EC}': 'store', '\u{1F3EA}': 'store',
+    '\u{1F6AA}': 'logout', '\u{1F6D2}': 'cart', '\u{1F381}': 'gift', '\u{1F69A}': 'truck',
+    '\u{1F3A8}': 'palette', '\u{2728}': 'sparkle', '\u{2726}': 'sparkle', '\u{2B50}': 'star', '\u{2605}': 'star',
+    '\u{1F6CD}': 'bag', '\u{1F91D}': 'handshake', '\u{1F525}': 'flame', '\u{26A1}': 'bolt', '\u{1F3E2}': 'building',
+    '\u{1F4B5}': 'money', '\u{1F4B0}': 'money', '\u{1F514}': 'bell', '\u{1F4AC}': 'chat', '\u{1F4F1}': 'phone',
+    '\u{274C}': 'close', '\u{2715}': 'close', '\u{2716}': 'close', '\u{1F5A8}': 'printer', '\u{1F48C}': 'mail',
+    '\u{1F4E7}': 'mail', '\u{2665}': 'heart', '\u{2764}': 'heart', '\u{1F4F7}': 'camera', '\u{26A0}': 'warn',
+    '\u{270F}': 'pencil', '\u{1F3AC}': 'film', '\u{1F4CF}': 'ruler', '\u{270B}': 'hand', '\u{1F9FD}': 'sponge',
+    '\u{2630}': 'menu', '\u{2705}': 'check', '\u{2713}': 'check', '\u{2714}': 'check', '\u{FF0B}': 'plus',
+    '\u{1F50D}': 'search', '\u{1F5D1}': 'trash', '\u{1F4F8}': 'camera', '\u{1F517}': 'link', '\u{2699}': 'settings',
+    '\u{1F441}': 'eye', '\u{1F512}': 'lock', '\u{1F4B3}': 'card', '\u{1F4B4}': 'money', '\u{1F4B6}': 'money',
+    '\u{1F4B7}': 'money', '\u{1F4E9}': 'mail', '\u{1F4E8}': 'mail', '\u{1F4DD}': 'pencil', '\u{1F4CB}': 'folder',
+    '\u{1F4C4}': 'folder', '\u{1F4C5}': 'folder', '\u{1F5C3}': 'folder', '\u{1F4BE}': 'folder',
+    '\u{1F4E2}': 'megaphone', '\u{1F4E8}': 'mail', '\u{1F3AF}': 'dot', '\u{1F4CD}': 'dot',
+    '\u{1F600}': 'dot', '\u{1F60A}': 'dot', '\u{1F44B}': 'hand', '\u{1F64F}': 'hand',
+    '\u{1F4AA}': 'bolt', '\u{1F680}': 'bolt', '\u{1F389}': 'sparkle', '\u{1F388}': 'gift',
+    '\u{1F4A5}': 'sparkle', '\u{1F4A1}': 'sparkle', '\u{1F525}': 'flame', '\u{1F9E1}': 'heart',
+    '\u{1F4AF}': 'dot', '\u{1F51D}': 'dot', '\u{1F4CC}': 'dot', '\u{1F4CE}': 'link', '\u{1F517}': 'link',
+    '\u{1F6A8}': 'warn', '\u{1F6A8}': 'warn', '\u{1F4E6}': 'package', '\u{1F4EB}': 'inbox',
+    '\u{1F4EC}': 'inbox', '\u{1F4ED}': 'inbox', '\u{1F4EF}': 'inbox', '\u{1F4E4}': 'upload',
+    '\u{1F5B1}': 'dot', '\u{1F4BB}': 'dot', '\u{1F5A5}': 'dot', '\u{1F4F2}': 'phone', '\u{1F4DE}': 'phone',
+    '\u{1F4E0}': 'printer', '\u{1F4C0}': 'film', '\u{1F4FA}': 'film', '\u{1F4FB}': 'chat',
+    '\u{1F512}': 'lock', '\u{1F513}': 'lock', '\u{1F511}': 'lock', '\u{1F6E1}': 'lock',
+    '\u{1F465}': 'users', '\u{1F9D1}': 'user', '\u{1F468}': 'user', '\u{1F469}': 'user',
+    '\u{1F4C9}': 'chart', '\u{1F4CA}': 'chart', '\u{1F9FE}': 'money', '\u{1F4B8}': 'money'
+  };
+  var RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FF0B}\u{FF05}]/gu;
+  var VS = /[\u{FE0F}\u{20E3}]/gu;
+
+  function svgFor(ch) {
+    var k = MAP[ch];
+    if (!k) {
+      /* keep the shape of the emoji's intent: a neutral glyph beats an empty box */
+      k = 'dot';
+    }
+    return S(I[k] || I.dot);
+  }
+
+  function apply(root) {
+    if (!root) return 0;
+    var n = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (t) {
+        if (!t.nodeValue || !RE.test(t.nodeValue)) return NodeFilter.FILTER_REJECT;
+        RE.lastIndex = 0;
+        var p = t.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        var tag = p.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'OPTION') return NodeFilter.FILTER_REJECT;
+        if (p.closest && p.closest('.ds-keep-emoji')) return NodeFilter.FILTER_REJECT;
+        if (p.closest && p.closest('[contenteditable]:not([contenteditable="false"])')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (t) {
+      var v = t.nodeValue.replace(VS, '');
+      if (!RE.test(v)) { RE.lastIndex = 0; if (v !== t.nodeValue) t.nodeValue = v; return; }
+      RE.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var last = 0, m, changed = false;
+      while ((m = RE.exec(v))) {
+        changed = true;
+        if (m.index > last) frag.appendChild(document.createTextNode(v.slice(last, m.index)));
+        var span = document.createElement('span');
+        span.className = 'dsi-w';
+        span.innerHTML = svgFor(m[0]);
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (!changed) return;
+      if (last < v.length) frag.appendChild(document.createTextNode(v.slice(last)));
+      t.parentNode.replaceChild(frag, t);
+      n++;
+    });
+    return n;
+  }
+
+  window.DSICONS = { apply: apply, svg: function (k) { return S(I[k] || I.dot); }, has: function (k) { return !!I[k]; } };
+})();
+
+</script>
+<script id="ds-motion">
 /* ============================================================
    DASOS · motion layer
    Adds one decorative node, CSS classes and CSS variables only.
@@ -2000,7 +2529,10 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   }
 
   var t = 0;
-  function later() { clearTimeout(t); t = setTimeout(function () { aurora(); heroVideo(); }, 80); }
+  function later() { clearTimeout(t); t = setTimeout(function () {
+    aurora(); heroVideo();
+    if (!window.__dsPass) { window.__dsPass = 1; try { tidyBar(); iconPass(); } catch (e) {} window.__dsPass = 0; }
+  }, 80); }
   try { new MutationObserver(later).observe(app, { childList: true, subtree: true }); } catch (e) {}
   window.addEventListener('hashchange', later);
   /* ============================================================
@@ -2208,6 +2740,55 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     if (open) closeDrawer();
   });
 
+
+
+  /* announcement bar: drop the unsubstituted {placeholder} and the dangling word before it */
+  function tidyBar() {
+    var bar = document.getElementById('annb');
+    if (!bar) return;
+    var w = document.createTreeWalker(bar, NodeFilter.SHOW_TEXT, null);
+    var ns = [];
+    while (w.nextNode()) ns.push(w.currentNode);
+    ns.forEach(function (t) {
+      var v = t.nodeValue;
+      if (v.indexOf('{') < 0) return;
+      var n = v.replace(/\s*\{[^}]*\}/g, '').replace(/\s*(فوق|over)\s*/gi, ' ').replace(/\s{2,}/g, ' ');
+      if (n.trim() !== v.trim()) t.nodeValue = n;
+    });
+  }
+
+  /* menu button: bloom from the button itself, same motion as the cart drawer */
+  function bloomFrom(btn) {
+    var p = document.querySelector('#mnb .mnp');
+    if (!p) return;
+    var r = btn.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var rad = Math.ceil(Math.sqrt(Math.pow(Math.max(cx, vw - cx), 2) + Math.pow(Math.max(cy, vh - cy), 2)));
+    p.style.setProperty('--ds-mx', cx + 'px');
+    p.style.setProperty('--ds-my', cy + 'px');
+    p.style.setProperty('--ds-mr', rad + 'px');
+  }
+  document.addEventListener('click', function (e) {
+    var h = e.target && e.target.closest ? e.target.closest('#hmb') : null;
+    if (h) bloomFrom(h);
+  }, true);
+
+  /* emoji used as icons -> inline SVG (no dependency on an emoji font) */
+  function iconPass() {
+    if (!window.DSICONS) return;
+    ['#annb', 'header.top', '#mnb', '#ds-cart', 'footer'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (el) window.DSICONS.apply(el);
+    });
+    var app = document.getElementById('app');
+    if (app && !document.documentElement.classList.contains('ds-admin')) window.DSICONS.apply(app);
+  }
+  iconPass(); tidyBar();
+  [300, 900, 2000, 4000].forEach(function (t) { setTimeout(iconPass, t); setTimeout(tidyBar, t); });
+  [300, 900, 2000, 4000].forEach(function (t) { setTimeout(iconPass, t); });
+  window.addEventListener('hashchange', function () { setTimeout(iconPass, 150); setTimeout(iconPass, 800); });
+
   setTimeout(heroVideo, 0);
   aurora(); heroVideo();
   setTimeout(aurora, 600); setTimeout(heroVideo, 600);
@@ -2233,6 +2814,81 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
       o.el.style.setProperty('--my', (o.y - r.top) + 'px');
     });
   }, { passive: true });
+})();
+
+</script>
+<script id="ds-admin-js">
+/* DASOS back office skin — Shopify-style chrome.
+   Visual only: adds a top bar, a search filter and sidebar behaviour.
+   It never writes data, never calls Firebase, never changes status values. */
+(function () {
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LOGGED = false;
+  try { LOGGED = sessionStorage.getItem('dsl') === '1'; } catch (e) {}
+
+  function isAdmin() { return /^#admin/.test(location.hash); }
+
+  function sync() {
+    var on = isAdmin();
+    document.documentElement.classList.toggle('ds-admin', on);
+    if (on) { chrome(); labels(); icons(); }
+  }
+
+  /* the customer-facing nav must not say "لوحة التحكم" */
+  function labels() {
+    var a = document.getElementById('admb');
+    if (!a) return;
+    var want = LOGGED ? 'حسابي' : 'تسجيل الدخول';
+    if (a.textContent.trim() !== want) a.textContent = want;
+  }
+
+  function icons(root) {
+    if (window.DSICONS) window.DSICONS.apply(root || document.getElementById('app') || document.body);
+  }
+
+  function chrome() {
+    var bar = document.querySelector('#app .adb');
+    if (!bar || bar.querySelector('.ds-asrch')) return;
+    var box = document.createElement('div');
+    box.className = 'ds-asrch';
+    box.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
+      '<input type="search" placeholder="ابحث في الصفحة" aria-label="بحث">';
+    var store = document.createElement('span');
+    store.className = 'ds-astore';
+    store.innerHTML = '<b>D</b>DASOS';
+    var link = bar.querySelector('a.mu');
+    if (link) bar.insertBefore(box, link); else bar.appendChild(box);
+    bar.appendChild(store);
+    box.querySelector('input').addEventListener('input', function (e) {
+      filter(e.target.value.trim().toLowerCase());
+    });
+  }
+
+  function filter(q) {
+    var nodes = document.querySelectorAll('#ab .box.ord, #ab .stats .box, #ab .adg .box, #ab .box');
+    if (!q) { nodes.forEach(function (n) { n.style.display = ''; }); return; }
+    nodes.forEach(function (n) {
+      if (n.querySelector('.box')) return; /* keep containers */
+      var hit = (n.textContent || '').toLowerCase().indexOf(q) > -1;
+      n.style.display = hit ? '' : 'none';
+    });
+  }
+
+  /* the admin re-renders on every tab change, so re-apply the chrome */
+  var t = 0;
+  var mo = new MutationObserver(function () {
+    if (!isAdmin()) return;
+    clearTimeout(t);
+    t = setTimeout(function () { chrome(); labels(); icons(); }, 40);
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    sync();
+    mo.observe(document.body, { childList: true, subtree: true });
+    var app = document.getElementById('app');
+    if (app) mo.observe(app, { childList: true, subtree: true });
+  });
+  window.addEventListener('hashchange', function () { setTimeout(sync, 0); setTimeout(sync, 120); });
+  setTimeout(sync, 0); setTimeout(sync, 400); setTimeout(sync, 1200);
 })();
 
 </script>
