@@ -1253,7 +1253,7 @@ html .bb,html .stk{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 -10px 30px -2
 .ds-di b{font-family:Cairo,sans-serif;font-weight:900;font-size:13.5px;color:var(--ds-cream);white-space:nowrap}
 .ds-di-x{
   width:24px;height:24px;border-radius:999px;border:1px solid var(--ds-line);background:transparent;
-  color:var(--ds-muted);font-size:11px;display:grid;place-items:center;cursor:pointer;line-height:1;
+  color:var(--ds-muted);font-size:13px;font-weight:800;display:grid;place-items:center;cursor:pointer;line-height:1;
 }
 .ds-di-x:hover{color:#B4442F;border-color:rgba(180,68,47,.4)}
 .ds-dw-ft{border-top:1px solid var(--ds-line);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--ds-surface)}
@@ -2063,6 +2063,12 @@ html .ds-hb[data-hb="done"] .hb-pulse{animation:hbPulse 600ms cubic-bezier(.23,1
   html .ds-hb[data-hb="hold"] .hb-fill,html .ds-hb[data-hb="done"] .hb-fill{opacity:1;transition:opacity 2000ms linear}
   html .ds-hb[data-hb="done"] .hb-pulse{animation:none}
 }
+
+/* the small delete cross: same black hold button, shorter hold, bigger wave
+   and a label that stays legible inside the fill */
+html .ds-hb[data-hb-sm]{--hb-wave:8px}
+html .ds-hb[data-hb-sm] .hb-lab{font-size:13px;font-weight:800;letter-spacing:0}
+html .ds-hb[data-hb-sm] .hb-idle{font-size:13px;font-weight:800}
 
 </style>
 <style id="ds-admin">
@@ -3525,7 +3531,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
           '<button type="button" data-act="cq" data-id="' + esc2(i.k) + '" data-k="1" aria-label="زيادة">+</button></div>' +
           '<b>' + money(line) + '</b>' +
         '</div></div>' +
-      '<button type="button" class="ds-di-x" data-act="cr" data-id="' + esc2(i.k) + '" aria-label="حذف">✕</button>' +
+      '<button type="button" class="ds-di-x" data-act="cr" data-id="' + esc2(i.k) + '" aria-label="حذف">X</button>' +
       '</div>';
   }
   var seenKeys = {};
@@ -4486,7 +4492,7 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
    live element carries it: the fill keeps going and the click lands on the
    element that is actually on screen. */
 (function () {
-  var HOLD = 2000, RELEASE = 200, RESET = 1200;
+  var HOLD = 2000, SHORT_HOLD = 900, RELEASE = 200, RESET = 1200;
   var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* Only real delete controls. data-act="cr" is both remove buttons (the bag
      row and the drawer cross); data-a="pdel" and data-hv="del" are the admin
@@ -4510,7 +4516,9 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     var r = el.getBoundingClientRect();
     el.style.setProperty('--hb-w', r.width + 'px');
     el.style.setProperty('--hb-h', r.height + 'px');
-    el.style.setProperty('--hb-cycles', String(HOLD / 1100));
+    var short = r.width < 60 || r.height < 46;
+    el.style.setProperty('--hb-cycles', String((short ? SHORT_HOLD : HOLD) / 1100));
+    if (short) el.setAttribute('data-hb-sm', '1');
   }
   function textOf(el) {
     var idle = el.querySelector('.hb-idle');
@@ -4559,19 +4567,22 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
   function begin(el) {
     if (hold) return;
     measure(el);
+    /* a small control cannot ask for two seconds and still feel alive */
+    var rr = el.getBoundingClientRect();
+    var ms = (rr.width < 60 || rr.height < 46) ? SHORT_HOLD : HOLD;
     var t = textOf(el);
     el.querySelectorAll('.hb-lab').forEach(function (n) { n.textContent = t; });
-    hold = { key: keyOf(el), start: performance.now(), p: 0, raf: 0, timer: 0 };
+    hold = { key: keyOf(el), start: performance.now(), p: 0, raf: 0, timer: 0, ms: ms };
     paint();
     function step(now) {
       if (!hold) return;
-      hold.p = Math.min(1, (now - hold.start) / HOLD);
+      hold.p = Math.min(1, (now - hold.start) / hold.ms);
       paint();
       if (hold.p < 1) { hold.raf = requestAnimationFrame(step); return; }
       complete();
     }
     hold.raf = requestAnimationFrame(step);
-    hold.timer = setTimeout(complete, HOLD + 80);
+    hold.timer = setTimeout(complete, ms + 80);
   }
 
   function complete() {
