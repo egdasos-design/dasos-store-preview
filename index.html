@@ -712,11 +712,40 @@ html .pv .gal .th .tb.on{border-color:var(--ds-copper)!important;box-shadow:0 0 
 .two b{font-family:Cairo,sans-serif;font-size:17px;font-weight:900;color:var(--ds-cream)}
 .two .c1{color:var(--ds-cream)}
 .two .c2{color:var(--ds-copper-2)}
-html .pv .sw .dot{
-  width:32px!important;height:32px!important;border-radius:50%!important;
-  border:1px solid rgba(253,246,245,.32);box-shadow:inset 0 0 0 2px var(--ds-ink);
+/* colour swatches: one narrow strip hugging the photo's edge, stacked in a
+   column, with the colour name as a caption under the stack. Nothing about the
+   buttons, their data or the selection changes. */
+html .pv .dsc-col{
+  flex-direction:column!important;align-items:center!important;gap:6px!important;
+  top:12px!important;left:10px!important;right:auto!important;
+  width:48px!important;max-width:48px!important;
+  padding:7px 4px!important;border-radius:16px!important;
+  background:rgba(255,255,255,.94)!important;
+  border:1px solid rgba(23,19,15,.10)!important;
+  box-shadow:0 6px 16px rgba(23,19,15,.10)!important;
 }
-html .pv .sw .dot[aria-pressed=true]{border-color:var(--ds-copper);outline:2px solid var(--ds-copper);outline-offset:3px}
+html .pv .dsc-col .sw{order:1;flex-direction:column!important;gap:6px!important;align-items:center!important;justify-content:center!important;width:100%!important}
+html .pv .dsc-col > :not(.sw){
+  order:2;
+  width:40px!important;max-width:40px!important;
+  font-size:9.5px!important;font-weight:800!important;line-height:1.35!important;
+  color:#171310!important;text-align:center!important;
+  margin:0!important;padding:0!important;
+  white-space:normal!important;overflow-wrap:break-word!important;
+}
+html .pv .sw .dot{
+  width:24px!important;height:24px!important;border-radius:50%!important;
+  border:1px solid rgba(23,19,15,.22)!important;
+  box-shadow:inset 0 0 0 2px #FFFFFF!important;
+}
+html .pv .sw .dot[aria-pressed=true]{
+  border-color:var(--ds-copper)!important;
+  outline:2px solid var(--ds-copper)!important;outline-offset:2px;
+  box-shadow:inset 0 0 0 2px #FFFFFF!important;
+}
+/* a long colour list gets smaller dots so the strip stays short */
+html .pv .dsc-col:has(.sw .dot:nth-child(6)) .sw{gap:5px!important}
+html .pv .dsc-col:has(.sw .dot:nth-child(6)) .sw .dot{width:21px!important;height:21px!important}
 .chips{gap:10px}
 .sz{
   border:1px solid var(--ds-line-2);background:var(--ds-surface);color:var(--ds-cream-2);
@@ -4283,6 +4312,27 @@ addEventListener('hashchange',()=>{if(!LOG&&(auth.currentUser||{}).email)auth.si
     });
     popBadge();
   }, true);
+})();
+
+/* ============ gift-code tab placement ============
+   The tab itself is his: #pkpill, created and removed by his own code, and it
+   still copies the same code on tap. On a product page the sticky buy bar owns
+   the bottom of the screen, and on a phone with a home indicator that bar is
+   taller than a fixed CSS offset assumes. Measure the bar and park the tab just
+   above it. Nothing else about the tab changes. */
+(function () {
+  function place() {
+    var p = document.getElementById('pkpill');
+    if (!p) return;
+    var stk = document.querySelector('#app .stk');
+    if (!stk) { p.style.removeProperty('bottom'); return; }
+    var r = stk.getBoundingClientRect();
+    if (!r.height || r.top <= 0) { p.style.removeProperty('bottom'); return; }
+    p.style.setProperty('bottom', Math.max(0, Math.round(window.innerHeight - r.top) + 16) + 'px', 'important');
+  }
+  try { new MutationObserver(place).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  addEventListener('resize', place, { passive: true });
+  place();
 })();
 
 /* ============ notify me (sold-out pieces) ============
