@@ -4884,3 +4884,119 @@ html.ds-admin-orig #dh svg path[stroke="#333"]{stroke:var(--ad-line)!important}
   html.ds-admin-orig #dh .sheet{border-radius:20px 20px 0 0!important}
 }
 </style>
+<style id="ds-orders-grid">
+/* ---------- admin: الطلبات كشبكة كروت ----------
+   الشكل بس. كل زرار و<select> و<input> بيفضل زي ما هو بنفس الصفات،
+   فالهاندلرز المفوّضة على المستند شغالة من غير أي تغيير. */
+html.ds-admin-orig #ab .ord-grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;margin-top:4px}
+@media(min-width:720px){html.ds-admin-orig #ab .ord-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html.ds-admin-orig #ab .ord{margin:0!important;padding:0!important;overflow:hidden}
+html.ds-admin-orig #ab .ord-face{
+  display:block;width:100%;text-align:start;background:transparent;border:0;
+  padding:12px 13px;cursor:pointer;font-family:Cairo,sans-serif;color:var(--ad-ink);
+  -webkit-tap-highlight-color:transparent;
+}
+html.ds-admin-orig #ab .ord-face .of-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+html.ds-admin-orig #ab .ord-face .of-no{font-weight:900;font-size:13px;color:var(--ad-mut);direction:ltr;letter-spacing:.02em}
+html.ds-admin-orig #ab .ord-face .of-name{display:block;font-weight:900;font-size:14.5px;line-height:1.45;color:var(--ad-ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ds-admin-orig #ab .ord-face .of-bot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+html.ds-admin-orig #ab .ord-face .of-tot{font-weight:900;font-size:13.5px;color:var(--ad-copper2);white-space:nowrap}
+html.ds-admin-orig #ab .ord-face .of-chev{font-size:12px;color:var(--ad-mut);transition:transform .18s ease}
+html.ds-admin-orig #ab .ord.open .of-chev{transform:rotate(180deg)}
+html.ds-admin-orig #ab .ord-st{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;
+  background:var(--ad-tint);color:var(--ad-copper2);border:1px solid rgba(162,56,63,.22);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html.ds-admin-orig #ab .ord-body{display:none;padding:2px 13px 14px;border-top:1px solid var(--ad-line)}
+html.ds-admin-orig #ab .ord.open{grid-column:1/-1}
+html.ds-admin-orig #ab .ord.open .ord-body{display:block}
+html.ds-admin-orig #ab .ord.open .ord-face{background:var(--ad-cream2)}
+html.ds-admin-orig #ab .ord-body .kv:first-child{padding-top:10px!important}
+</style>
+<script id="ds-orders-grid-js">
+/* ============================================================================
+   DASOS admin — الطلبات: كروت في شبكة، والضغط على الكارت يفتح تفاصيله.
+   تغيير عرض فقط: aOrders() بترسم زي ما هي بالحرف، وبعدها بنعيد ترتيب نفس
+   العناصر (نقل عُقد، مفيش إعادة بناء) جوه كارت + جسم مخفي. كل عنصر بيفضل
+   بنفس الـ id و data-a / data-k / href / tag، فالسلوك ما اتغيرش.
+   ========================================================================== */
+(function(){
+'use strict';
+if(typeof aOrders!=='function')return;
+var aOrders0=aOrders;
+var STLBL=null;
+
+function stText(el){
+  var sel=el.querySelector('select[data-a="st"]');
+  if(sel&&sel.options&&sel.selectedIndex>=0)return sel.options[sel.selectedIndex].text;
+  return '';
+}
+function dateStr(at){
+  var d=new Date(+at||0);
+  if(!at||isNaN(d.getTime()))return '';
+  return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+}
+function decorate(){
+  var ab=document.getElementById('ab');
+  if(!ab)return;
+  var cards=[].slice.call(ab.querySelectorAll(':scope > .ord'));
+  if(!cards.length)return;
+  var grid=document.createElement('div');
+  grid.className='ord-grid';
+  cards.forEach(function(el){
+    if(el.getAttribute('data-ord'))return;
+    el.setAttribute('data-ord','1');
+    var noEl=el.querySelector('.kv b');
+    var no=noEl?noEl.textContent.trim().replace(/^#/,'').trim():'';
+    var o=null;
+    try{o=OR.filter(function(x){return String(x.no)===no})[0]||null}catch(e){}
+    var st=stText(el);
+    var name=(o&&o.n)?String(o.n):((el.querySelector('p')||{}).textContent||'').split('·')[0].trim();
+    var tot='';
+    var totEl=el.querySelectorAll('.kv b');
+    if(totEl.length>1)tot=totEl[totEl.length-1].textContent.trim();
+    var when=o&&o.at?dateStr(o.at):'';
+    var face=document.createElement('button');
+    face.type='button';
+    face.className='ord-face';
+    face.setAttribute('aria-expanded','false');
+    face.innerHTML='<span class="of-top"><span class="of-no">#'+esc(no)+'</span>'+
+      (st?'<span class="ord-st">'+esc(st)+'</span>':'')+'</span>'+
+      '<span class="of-name">'+esc(name||'من غير اسم')+'</span>'+
+      '<span class="of-bot"><span class="of-tot">'+esc(tot||'—')+'</span>'+
+      (when?'<span class="of-no" style="font-weight:700">'+esc(when)+'</span>':'')+
+      '<span class="of-chev">▾</span></span>';
+    var body=document.createElement('div');
+    body.className='ord-body';
+    while(el.firstChild)body.appendChild(el.firstChild);
+    el.appendChild(face);
+    el.appendChild(body);
+    face.addEventListener('click',function(){
+      var open=el.classList.toggle('open');
+      face.setAttribute('aria-expanded',open?'true':'false');
+      if(open&&el.scrollIntoView)try{el.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+    });
+    /* dzx.js بيرمي بلوك صور المنتجات جوه الكارت بعد الرسم، فبننقله للجسم المخفي */
+    if(window.MutationObserver){
+      try{
+        var mo=new MutationObserver(function(muts){
+          muts.forEach(function(m){
+            [].slice.call(m.addedNodes).forEach(function(n){
+              if(n&&n.nodeType===1&&!n.classList.contains('ord-face')&&!n.classList.contains('ord-body'))body.appendChild(n);
+            });
+          });
+        });
+        mo.observe(el,{childList:true});
+      }catch(e){}
+    }
+    grid.appendChild(el);
+  });
+  var stats=ab.querySelector(':scope > .stats');
+  if(stats&&stats.nextSibling)ab.insertBefore(grid,stats.nextSibling);
+  else ab.appendChild(grid);
+}
+aOrders=function(){
+  aOrders0.apply(this,arguments);
+  try{decorate()}catch(e){}
+};
+})();
+</script>
