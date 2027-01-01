@@ -5116,3 +5116,61 @@ html.ds-admin-orig #ab .ord-face .ord-st{
 }
 html.ds-admin-orig #ab .ord.open .ord-face{border-bottom:1px solid rgba(255,255,255,.12)!important}
 </style>
+<style id="ds-codegen-css">
+/* ---------- أكواد الخصم: زرار كود عشوائي ---------- */
+html.ds-admin-orig #ab .cg-row{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+html.ds-admin-orig #ab .cg-row .btn{flex:1 1 150px;margin:0}
+html.ds-admin-orig #ab .box.cg-new{animation:cgFlash 2s ease}
+@keyframes cgFlash{0%,55%{box-shadow:0 0 0 2px rgba(162,56,63,.55)}100%{box-shadow:none}}
+</style>
+<script id="ds-codegen-js">
+/* ============================================================================
+   أكواد الخصم: زرار واحد بيولّد كود عشوائي قوي وبيحطه في خانة الكود،
+   بنفس شكل الأكواد الموجودة (c,p,exp,on,who) فالمتجر بيفهمه من غير أي تغيير.
+   النسبة والتاريخ و"عام/خاص" بيفضلوا زي ما هو بيعملهم كل مرة.
+   ========================================================================== */
+(function(){
+'use strict';
+if(typeof aCodes!=='function')return;
+/* 32 حرف من غير اللي بيتلخبط في الكتابة: 0 O 1 I L */
+var A='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+function rnd(){var b=new Uint32Array(1);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(b);
+  else b[0]=Math.floor(Math.random()*4294967296);
+  return b[0]%32}
+function gen(){var s='';for(var i=0;i<10;i++)s+=A[rnd()];return s}
+function taken(c){try{return CS().some(function(x){return String(x.c||'').toUpperCase()===c})}catch(e){return false}}
+var aCodes0=aCodes;
+aCodes=function(){
+  aCodes0.apply(this,arguments);
+  var ab=document.getElementById('ab');
+  if(!ab||ab.querySelector('[data-v="cgen"]'))return;
+  var add=ab.querySelector('[data-v="cadd"]');
+  if(!add)return;
+  var row=document.createElement('div');row.className='cg-row';
+  add.parentNode.insertBefore(row,add);
+  row.appendChild(add);
+  var b=document.createElement('button');
+  b.type='button';b.className='btn o';b.setAttribute('data-v','cgen');
+  b.textContent='⚡ كود عشوائي جديد';
+  row.appendChild(b);
+};
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-v="cgen"]');
+  if(!b)return;
+  var before=CS(),c='',i=0;
+  do{c=gen();i++}while(i<12&&taken(c));
+  C.codes=before.concat([{c:c,p:10,exp:'',on:1,who:''}]);
+  Promise.resolve().then(function(){return save()}).then(function(){
+    aCodes();
+    var ab=document.getElementById('ab'),bx=ab?ab.querySelectorAll('.box'):[],box=bx[bx.length-1];
+    if(box){box.classList.add('cg-new');
+      if(box.scrollIntoView)try{box.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}}
+    toast('اتعمل كود جديد: '+c+' ✓ ظبط النسبة والتاريخ');
+  }).catch(function(){
+    C.codes=before;
+    toast('مقدرتش أحفظ — لازم تكون المالك');
+  });
+});
+})();
+</script>
