@@ -2519,7 +2519,7 @@ setInterval(()=>{if(AT==='crm'&&/^#admin/.test(location.hash)&&!document.hidden&
 function openMsg(uid,def,pc){const x=CRM.find(y=>y.id===uid)||{},m=document.createElement('div');m.id='msgm';m.innerHTML=`<div class="mdc"><h3 style="margin:0 0 8px">رسالة لـ ${esc(x.n||'زائر')}</h3><div class="fld"><textarea id="mtx" rows="4">${esc(def||'لسه ناقصك خطوة وطلبك يكتمل 🛍️ جهّزنا لك خصم خاص، كمّل طلبك دلوقتي.')}</textarea></div><div class="tr"><label>نسبة الخصم %<input type="number" id="mpc" value="${+pc||10}" min="0" max="90"></label><label>صالح (أيام)<input type="number" id="mdy" value="3" min="1" max="30"></label></div><p class="mu" style="margin:4px 0">لو النسبة 0 هتتبعت من غير كود.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-v="msgs" data-k="${esc(uid)}">إرسال داخل الموقع</button>${x.p?`<button class="btn o" data-v="msgw" data-k="${esc(uid)}">واتساب</button>`:''}<button class="btn o" data-v="msgx">إلغاء</button></div></div>`;document.body.appendChild(m)}
 async function msgPrep(uid){const pc=+$('#mpc').value||0,dy=+$('#mdy').value||3;let code='';if(pc>0){code='BK'+Math.random().toString(36).slice(2,6).toUpperCase();const ex=new Date(Date.now()+dy*864e5).toISOString().slice(0,10);C.codes=[...CS(),{c:code,p:Math.min(90,pc),exp:ex,on:1,who:'u:'+uid}];await save()}return{id:'m'+Date.now(),t:$('#mtx').value.trim(),code,at:Date.now()}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v,k=b.dataset.k,re=()=>{const f=({codes:aCodes,pick:aPick,stock:aStock,rev:aRev,faq:aFaq,wh:aWh,ann:aAnn,conv:aConv,loy:aLoy})[AT];f&&f()};try{
-if(a==='cadd'){C.codes=[...CS(),{c:'CODE'+Math.floor(Math.random()*900+100),p:10,exp:'',on:1}];await save();re()}
+if(a==='cadd'){C.codes=[...CS(),{c:dsNewCode(),p:10,exp:'',on:1}];await save();re()}
 else if(a==='cdel'){C.codes=CS().filter((_,i)=>i!==+k);await save();re()}
 else if(a==='radd'){C.rv=[...(C.rv||[]),{n:'',t:'',s:5}];await save();re()}
 else if(a==='rdel'){C.rv=(C.rv||[]).filter((_,i)=>i!==+k);await save();re()}
@@ -5140,6 +5140,8 @@ function rnd(){var b=new Uint32Array(1);
   return b[0]%A.length}
 function gen(){var s='';for(var i=0;i<10;i++)s+=A[rnd()];return s}
 function taken(c){try{return CS().some(function(x){return String(x.c||'').toUpperCase()===c})}catch(e){return false}}
+/* مولّد واحد للاتنين: الكود العشوائي و+ كود خصم جديد */
+window.dsNewCode=function(){var c='',i=0;do{c=gen();i++}while(i<12&&taken(c));return c};
 var aCodes0=aCodes;
 aCodes=function(){
   aCodes0.apply(this,arguments);
@@ -5158,8 +5160,7 @@ aCodes=function(){
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-v="cgen"]');
   if(!b)return;
-  var before=CS(),c='',i=0;
-  do{c=gen();i++}while(i<12&&taken(c));
+  var before=CS(),c=dsNewCode();
   C.codes=before.concat([{c:c,p:10,exp:'',on:1,who:''}]);
   Promise.resolve().then(function(){return save()}).then(function(){
     aCodes();
