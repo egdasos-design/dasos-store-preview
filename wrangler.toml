@@ -1,0 +1,10 @@
+name = "dasos-store-preview"
+compatibility_date = "2025-06-01"
+workers_dev = true
+main = "worker.js"
+
+# The site itself: index.html, img/, dzsrc.js, dzx.js are staged into ./site
+# at deploy time. worker.js adds the /stock endpoint on top.
+[assets]
+directory = "./site"
+binding = "ASSETS"
