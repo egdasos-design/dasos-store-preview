@@ -2034,7 +2034,7 @@ C.add.forEach(a=>P.push(mk({id:a.id,sec:a.sec||'w',fitTxt:'',chart:-1,ar:'4/5',f
 P.forEach(p=>{const m=(C.ov[p.id]||{}).main;if(m!=null){const j=p.imgs.findIndex(x=>x.i===m);if(j>0)p.imgs=[p.imgs[j],...p.imgs.filter((_,n)=>n!==j)]}});
 for(const k in byId)delete byId[k];P.forEach(p=>byId[p.id]=p)}
 const DB=(async()=>{try{return await Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){return null}})();
-async function saveOrder(o){try{const db=await DB,u=await claude.use('user');if(!db||!u)return;const id=await u.id(),r=db.doc('orders/'+id),d=JSON.parse(JSON.stringify(o));try{await db.doc('track/'+o.no).set({no:o.no,st:'new',at:o.at,pm:o.pm||'',tot:o.tot})}catch(e){}try{const f=(o.items||[])[0];await db.doc('feed/'+o.no).set({n:f?((byId[f.pid]||{}).name||''):'',pid:f?f.pid:'',g:o.g||'',at:o.at})}catch(e){}try{await r.update({[o.no]:d})}catch(e){await r.set({[o.no]:d})}}catch(e){}}
+async function saveOrder(o){try{const db=await DB,u=await claude.use('user');if(!db||!u)return false;const id=await u.id(),r=db.doc('orders/'+id),d=JSON.parse(JSON.stringify(o));let ok=false;try{await r.update({[o.no]:d});ok=true}catch(e){try{await r.set({[o.no]:d});ok=true}catch(e2){}}if(!ok)return false;try{await db.doc('track/'+o.no).set({no:o.no,st:'new',at:o.at,pm:o.pm||'',tot:o.tot})}catch(e){}try{const f=(o.items||[])[0];await db.doc('feed/'+o.no).set({n:f?((byId[f.pid]||{}).name||''):'',pid:f?f.pid:'',g:o.g||'',at:o.at})}catch(e){}return true}catch(e){return false}}
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const app=$('#app'),fmt=n=>f2(n)+' ج.م';
@@ -2399,8 +2399,8 @@ dimg:()=>$('#fi').click(),dph:()=>$('#fph').click(),tool:(_,k)=>{DS.tool=k;$$('[
 ddel:()=>{DS.layers.splice(DS.sel,1);DS.sel=-1;lp();updPrice();redraw()},dcol:(id,k)=>{S(id).c=+k;$$('.dot').forEach((d,i)=>d.setAttribute('aria-pressed',i===+k));redraw()},
 dsz:(id,k)=>{S(id).s=k;$$('.sz').forEach(b=>b.classList.toggle('on',b.dataset.k===k))},dq:(_,k)=>{const s=S(DS.id);s.q=Math.max(1,Math.min(500,s.q+ +k));$('#dq').textContent=s.q},
 dadd:()=>{if(dcart())toast('اتضاف للسلة ✓')},dbuy:()=>{if(dcart())location.hash='checkout'},
-place:()=>{const v=id=>$('#'+id).value.trim(),n=v('fn'),p=v('fp'),a=v('fa'),er=$('#er');if(n.length<3)return er.textContent='اكتب الاسم بالكامل';if(!/^01\d{9}$/.test(p.replace(/\s/g,'')))return er.textContent='رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01';if(a.length<8)return er.textContent='اكتب العنوان بالتفصيل';
-if(CODE&&!codeOk(CODE.c)){CODE=null;csum();return er.textContent='كود الخصم مش صالح للرقم ده'}const g=$('#fg').value,t=totals(g),pm=$('input[name=pay]:checked').value,dp=pm!=='cod',dv=dp?Math.round(t.tot*C.dep)/100:0;if(dp&&!PAYSHOT)return er.textContent='ارفع صورة التحويل الأول';lastOrder={no:'DS-'+[...crypto.getRandomValues(new Uint8Array(6))].map(b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b&31]).join(''),n,p,g,co:$('#fc')?$('#fc').value:'',pay:dp?'dep':'cod',pm:dp?pm:'',ref:dp?PAYREF.trim():'',shot:dp?PAYSHOT:'',dep:dv,a,note:(v('fnote')+(t.disc?` [${t.lab} -${t.disc} ج.م]`:'')+(MK().gift.on&&MK().gift.min>0&&t.sub>=MK().gift.min?' [🎁 '+MK().gift.text+']':'')).trim(),items:cart,ship:t.ship,tot:t.tot,at:Date.now(),st:'new'};saveOrder(lastOrder);try{setLC(lastOrder.no)}catch(e){}CODE=null;LIFE+=lastOrder.tot;TIER=tierOf(LIFE);ORD_ME.push(lastOrder);trk('✅ أكّد الطلب '+lastOrder.no,1);PAYSHOT='';PAYREF='';cart=[];persist();badge();location.hash='done'},
+place:async()=>{if(window.__ordLock)return;window.__ordLock=1;const v=id=>$('#'+id).value.trim(),n=v('fn'),p=v('fp'),a=v('fa'),er=$('#er');if(n.length<3)return er.textContent='اكتب الاسم بالكامل';if(!/^01\d{9}$/.test(p.replace(/\s/g,'')))return er.textContent='رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01';if(a.length<8)return er.textContent='اكتب العنوان بالتفصيل';
+if(CODE&&!codeOk(CODE.c)){CODE=null;csum();return er.textContent='كود الخصم مش صالح للرقم ده'}const g=$('#fg').value,t=totals(g),pm=$('input[name=pay]:checked').value,dp=pm!=='cod',dv=dp?Math.round(t.tot*C.dep)/100:0;if(dp&&!PAYSHOT)return er.textContent='ارفع صورة التحويل الأول';lastOrder={no:'DS-'+[...crypto.getRandomValues(new Uint8Array(6))].map(b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b&31]).join(''),n,p,g,co:$('#fc')?$('#fc').value:'',pay:dp?'dep':'cod',pm:dp?pm:'',ref:dp?PAYREF.trim():'',shot:dp?PAYSHOT:'',dep:dv,a,note:(v('fnote')+(t.disc?` [${t.lab} -${t.disc} ج.م]`:'')+(MK().gift.on&&MK().gift.min>0&&t.sub>=MK().gift.min?' [🎁 '+MK().gift.text+']':'')).trim(),items:cart,ship:t.ship,tot:t.tot,at:Date.now(),st:'new'};const _ok=await saveOrder(lastOrder);window.__ordLock=0;if(!_ok){const _e=$('#er');if(_e)_e.textContent='مقدرناش نسجّل طلبك — جرّب تاني. لو المشكلة فضلت، كلّمنا على واتساب.';return}try{setLC(lastOrder.no)}catch(e){}CODE=null;LIFE+=lastOrder.tot;TIER=tierOf(LIFE);ORD_ME.push(lastOrder);trk('✅ أكّد الطلب '+lastOrder.no,1);PAYSHOT='';PAYREF='';cart=[];persist();badge();location.hash='done'},
 copy:()=>{const tx=orderText(lastOrder);(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>toast('تم النسخ ✓'),()=>toast('النسخ مش متاح، حدد النص وانسخه'))}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b.dataset.id,b.dataset.k,b)});
 const STL=[['new','تم استلام الطلب'],['conf','تم تأكيد الطلب'],['prep','قيد التجهيز'],['rdy','جاهز للشحن'],['ship','بيتشحن'],['done','تم التسليم']];
@@ -4382,6 +4382,59 @@ html[lang="en"] .bsw .btn,html[lang="en"] .two .btn{font-size:14px;padding-inlin
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 })();
 </script>
+<script id="ds-ordcheck-js">
+/* DASOS: مراجعة سعر الطلب. بيعيد حساب السعر من الكتالوج والإعدادات وبيقول للوحة
+   التحكم لو الإجمالي المسجّل مش مطابق. مش بيظهر للعميل ومش بيغيّر أي طلب. */
+(function(){
+'use strict';
+function catPrice(pid){
+  try{var p=(typeof byId!=='undefined'&&byId[pid])||((typeof BASE!=='undefined')?BASE.filter(function(x){return x.id===pid})[0]:null);
+    return p?+p.price:null}catch(e){return null}
+}
+function check(o){
+  try{
+    var items=o.items||[]; if(!items.length)return null;
+    var sub=0,bad=false,i,it,q,pr,cp;
+    for(i=0;i<items.length;i++){
+      it=items[i]; q=+it.q||0; pr=+it.price||0;
+      if(!(q>0)||!(pr>0))return null;
+      sub+=Math.round(pr*(1-disc(q)/100)*100)/100*q;
+      cp=catPrice(it.pid);
+      if(cp!=null&&Math.abs(cp-pr)>1)bad=true;
+    }
+    var ship=(+C.free>0&&sub>=+C.free)?0:fee(o.g);
+    var m=String(o.note||'').match(/-\s*([\d.]+)\s*ج\.م/);
+    var claimed=m?Math.min(+m[1]||0,sub*0.9):0;
+    var exp=Math.round((sub-claimed+ship)*100)/100;
+    var got=+o.tot||0;
+    return {exp:exp,got:got,bad:bad,mis:Math.abs(exp-got)>1};
+  }catch(e){return null}
+}
+window.__dsOrdCheck=check;
+function scan(){
+  try{
+    if(typeof LOG!=='undefined'&&!LOG)return;
+    if(typeof OR==='undefined')return;
+    var cards=document.querySelectorAll('.box.ord'),i,j;
+    for(i=0;i<cards.length;i++){
+      var b=cards[i]; if(b.querySelector('[data-ordchk]'))continue;
+      var sel=b.querySelector('[data-a="st"]'); if(!sel)continue;
+      var no=sel.getAttribute('data-k'),o=null;
+      for(j=0;j<OR.length;j++){if(String(OR[j].no)===String(no)){o=OR[j];break}}
+      if(!o)continue;
+      var r=check(o); if(!r||(!r.mis&&!r.bad))continue;
+      var d=document.createElement('div');
+      d.setAttribute('data-ordchk','1');
+      d.style.cssText='margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff4e5;border:1px solid #f0b775;font:700 13px Cairo,sans-serif;color:#7a3e00;line-height:1.6';
+      d.textContent=r.mis?('⚠ الإجمالي المسجّل '+r.got+' ج.م مش مطابق للسعر المحسوب '+r.exp+' ج.م — راجعه قبل الشحن'):'⚠ سعر قطعة في الطلب ده مش مطابق لسعر الكتالوج دلوقتي — راجعه';
+      b.appendChild(d);
+    }
+  }catch(e){}
+}
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+setTimeout(scan,1500);
+})();
+</script>
 </body></html>
 
 <script>window.addEventListener("load",()=>setTimeout(annRender,300));setTimeout(annRender,1200)</script>
@@ -4439,9 +4492,10 @@ else{setLC('');lkApply(null);MYID=null;try{localStorage.removeItem('dasos_id')}c
 const PL0=ACT.place;ACT.place=function(...a){const n=($('#fn')||{}).value,p=NP(($('#fp')||{}).value);PL0.apply(this,a);if(n&&/^01\d{9}$/.test(p)){MYID={n:n.trim(),p};try{localStorage.setItem('dasos_id',JSON.stringify(MYID))}catch(x){}}};
 /* مزامنة رصيد كل (اسم + موبايل): صاحب المتجر بس بيكتبها */
 const SPH={};let SPT=0;
-async function syncPhones(){if(!LOG||!OW)return;try{const db=await DB,tq=await db.collection('track').get(),st={},tl={};
-tq.docs.forEach(d=>{const x=d.data()||{};st[d.id]=x.st;if(x.l)tl[d.id]=x.l});
+async function syncPhones(){if(!LOG||!OW)return;try{const db=await DB,tq=await db.collection('track').get(),st={},tl={},tt={};
+tq.docs.forEach(d=>{const x=d.data()||{};st[d.id]=x.st;tt[d.id]=x.tot;if(x.l)tl[d.id]=x.l});
 const agg={};for(const o of OR){const p=NP(o.p);if(!/^01\d{9}$/.test(p)||NN(o.n).length<2)continue;const k=await HK(o.n,p),a=agg[k]=agg[k]||{life:0,n:0,orders:[]},s=st[o.no]||o.st||'new';if(s==='done'){a.life+=(+o.tot||0);a.n++}if(!a.nm)a.nm=String(o.n||'').trim();a.orders.push({no:o.no,at:o.at,tot:+o.tot||0,st:s})}
+for(const o of OR){try{const r=(window.__dsOrdCheck&&__dsOrdCheck(o));if(!r||!r.mis)continue;if(tt[o.no]===undefined||Math.abs((+tt[o.no]||0)-r.exp)<=1)continue;const tr=db.doc('track/'+o.no),ts=await tr.get(),tb=(ts&&ts.exists?ts.data():{})||{};tb.tot=r.exp;await tr.set(tb)}catch(e){}}
 const known={};try{const lq=await db.collection('loyalty').get();lq.docs.forEach(d=>{const x=d.data()||{};if(x.k)known[x.k]=d.id})}catch(e){}
 for(const k in agg){agg[k].orders=agg[k].orders.sort((a,b)=>b.at-a.at).slice(0,40);
  let lid=known[k]||('L'+_rc());known[k]=lid;
