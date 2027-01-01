@@ -2538,7 +2538,7 @@ else if(a==='wh'){C.wh=t.checked?1:0;apply()}
 else if(a==='rn')C.rv[i].n=t.value;else if(a==='rt')C.rv[i].t=t.value;else if(a==='rs')C.rv[i].s=Math.max(1,Math.min(5,+t.value||5));
 else if(a==='qq'||a==='qa'){if(!(C.faq&&C.faq.length))C.faq=FAQD();C.faq[i][a==='qq'?'q':'a']=t.value}
 else return;await save();if(a==='cw'&&AT==='codes')aCodes()}catch(err){toast('مقدرتش أحفظ — لازم تكون المالك')}});
-const NAVO={},NAVG=[['home','🏠','الرئيسية'],['orders','📥','الطلبات'],['products','🏷️','المنتجات',[['products','كل المنتجات'],['stock','المخزون'],['print','أسعار الطباعة']]],['cust','👤','العملاء',[['customers','قائمة العملاء'],['crm','نشاط العملاء'],['wh','طلبات الجملة']]],['dsc','％','الخصومات',[['codes','أكواد الخصم'],['pick','كروت الخصم 🎁'],['disc','خصومات الكمية']]],['cont','🗂️','المحتوى',[['@edit','محرر المتجر 🎨'],['rev','آراء العملاء'],['faq','الأسئلة الشائعة']]],['mkt','📣','التسويق',[['ann','الشريط العلوي والعدّاد'],['conv','أدوات زيادة المبيعات'],['loy','الولاء والإحالة']]],['stats','📊','الإحصائيات'],['store','🏬','المتجر',[['theme','الإعدادات العامة']]]];
+const NAVO={},NAVG=[['home','🏠','الرئيسية'],['orders','📥','الطلبات'],['cust','👤','العملاء',[['customers','قائمة العملاء'],['crm','نشاط العملاء'],['wh','طلبات الجملة']]],['products','🏷️','المنتجات',[['products','كل المنتجات'],['stock','المخزون'],['print','أسعار الطباعة']]],['dsc','％','الخصومات',[['codes','أكواد الخصم'],['pick','كروت الخصم 🎁'],['disc','خصومات الكمية']]],['cont','🗂️','المحتوى',[['@edit','محرر المتجر 🎨'],['rev','آراء العملاء'],['faq','الأسئلة الشائعة']]],['mkt','📣','التسويق',[['ann','الشريط العلوي والعدّاد'],['conv','أدوات زيادة المبيعات'],['loy','الولاء والإحالة']]],['stats','📊','الإحصائيات'],['store','🏬','المتجر',[['theme','الإعدادات العامة']]]];
 const navHtml=()=>`<div class="adr"><div class="adr-bg" data-v="nav"></div><nav class="adr-p"><div class="adr-x"><b>DASOS Admin</b><button data-v="nav" aria-label="إغلاق">✕</button></div>${NAVG.map(g=>{if(!g[3])return`<button class="adr-i${AT===g[0]?' a':''}" data-a="tab" data-k="${g[0]}"><span>${g[1]}</span>${g[2]}</button>`;const act=g[3].some(x=>x[0]===AT),op=NAVO[g[0]]===undefined?act:NAVO[g[0]];return`<div><button class="adr-i${act?' a2':''}" data-v="ng" data-k="${g[0]}"><span>${g[1]}</span>${g[2]}<i>${op?'▴':'▾'}</i></button>${op?g[3].map(x=>x[0][0]==='@'?`<a class="adr-i sub" href="#${x[0].slice(1)}">${x[1]}</a>`:`<button class="adr-i sub${AT===x[0]?' a':''}" data-a="tab" data-k="${x[0]}">${x[1]}</button>`).join(''):''}</div>`}).join('')}<div class="adr-f"><a class="adr-i" href="#shop"><span>🛍️</span>عرض المتجر</a><button class="adr-i" data-a="out"><span>🚪</span>تسجيل خروج</button></div></nav></div>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v=nav],[data-v=ng]');if(!b)return;const d=$('.adr');if(!d)return;if(b.dataset.v==='nav'){d.classList.toggle('on');return}const k=b.dataset.k,g=NAVG.find(x=>x[0]===k),act=g[3].some(x=>x[0]===AT);NAVO[k]=NAVO[k]===undefined?!act:!NAVO[k];const on=d.classList.contains('on');d.outerHTML=navHtml();if(on)$('.adr').classList.add('on')});
 function aHome(){const t0=new Date();t0.setHours(0,0,0,0);const ok=OR.filter(o=>o.st!=='x'),td=ok.filter(o=>o.at>=t0.getTime()),sum=a=>a.reduce((s,o)=>s+(+o.tot||0),0),pend=OR.filter(o=>o.pay==='dep'&&(!o.st||o.st==='new')).length,nw=OR.filter(o=>!o.st||o.st==='new').length,K=(l,v,t,id)=>`<button class="box adk" data-a="tab" data-k="${t}"><b${id?` id="${id}"`:''}>${v}</b><span class="mu">${l}</span></button>`;
@@ -4659,3 +4659,228 @@ document.addEventListener('click',function(e){
 window.aCustomers=aCustomers;
 })();
 </script>
+<style id="ds-adm-skin">
+/* ============================================================================
+   DASOS admin — visual skin only.
+   Scoped to html.ds-admin-orig (the class the app already sets while the admin
+   route is open), so the storefront, cart, checkout and the editor keep their
+   own look. Nothing here changes markup, ids, handlers or data: it only
+   repaints and re-spaces what the admin already renders.
+   ========================================================================== */
+html.ds-admin-orig{
+  --ad-ink:#171310; --ad-ink2:#3A2B2D; --ad-mut:#6E5F60;
+  --ad-cream:#FBF6EC; --ad-cream2:#FAF1F0; --ad-card:#FFFFFF;
+  --ad-line:rgba(124,43,51,.16); --ad-line2:rgba(124,43,51,.30);
+  --ad-copper:#A2383F; --ad-copper2:#7C2B33; --ad-tint:rgba(162,56,63,.08);
+  --ad-r:18px; --ad-r-lg:24px;
+  background:var(--ad-cream)!important;
+}
+html.ds-admin-orig body,html.ds-admin-orig #app,html.ds-admin-orig main.w{background:var(--ad-cream)!important}
+
+/* ---------- top bar ---------- */
+html.ds-admin-orig .adb{
+  background:rgba(251,246,236,.94)!important;backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--ad-line)!important;padding:12px 4px!important;
+  gap:10px!important;top:62px!important;
+}
+html.ds-admin-orig .adb b{
+  font-family:Cairo,sans-serif!important;font-weight:900!important;
+  font-size:19px!important;color:var(--ad-ink)!important;letter-spacing:0;
+}
+html.ds-admin-orig .adb .adm{
+  width:44px!important;height:44px!important;border-radius:14px!important;
+  background:var(--ad-ink)!important;color:#FBF6EC!important;font-size:18px!important;
+  display:grid;place-items:center;border:0!important;
+}
+html.ds-admin-orig .adb a.mu{
+  font-size:12.5px!important;font-weight:800!important;color:var(--ad-copper2)!important;
+  background:var(--ad-tint)!important;border:1px solid rgba(162,56,63,.22)!important;
+  border-radius:999px!important;padding:7px 12px!important;white-space:nowrap;text-decoration:none!important;
+}
+html.ds-admin-orig #ab{max-width:760px;margin:0 auto;padding:4px 0 8px}
+
+/* ---------- drawer ---------- */
+html.ds-admin-orig .adr-bg{background:rgba(23,19,15,.44)!important;backdrop-filter:blur(3px)}
+html.ds-admin-orig .adr-p{
+  background:var(--ad-cream)!important;border-inline-start:1px solid var(--ad-line)!important;
+  box-shadow:-24px 0 60px -30px rgba(23,19,15,.5)!important;
+  width:86vw!important;max-width:330px!important;
+}
+html.ds-admin-orig .adr-x{padding:18px 16px 10px!important;align-items:center}
+html.ds-admin-orig .adr-x b{
+  font-family:Cairo,sans-serif!important;font-weight:900!important;font-size:15px!important;
+  color:var(--ad-ink)!important;letter-spacing:.06em;
+}
+html.ds-admin-orig .adr-x button{
+  width:36px!important;height:36px!important;border-radius:50%!important;
+  background:var(--ad-cream2)!important;color:var(--ad-ink)!important;
+  border:1px solid var(--ad-line)!important;display:grid;place-items:center;font-size:15px!important;
+}
+html.ds-admin-orig .adr-p>div>button[data-v="ng"],
+html.ds-admin-orig .adr-i{
+  font-family:Cairo,sans-serif!important;font-weight:800!important;font-size:14.5px!important;
+  color:var(--ad-ink2)!important;border-radius:14px!important;
+  min-height:46px;padding:0 12px!important;margin:2px 8px!important;
+}
+html.ds-admin-orig .adr-i span{font-size:17px!important;width:24px;text-align:center}
+html.ds-admin-orig .adr-i i{color:var(--ad-mut)!important;font-size:11px!important}
+html.ds-admin-orig .adr-i:hover{background:var(--ad-cream2)!important}
+html.ds-admin-orig .adr-i.a,
+html.ds-admin-orig .adr-i.a2{background:var(--ad-tint)!important;color:var(--ad-copper2)!important}
+html.ds-admin-orig .adr-i.a span{color:var(--ad-copper2)}
+html.ds-admin-orig .adr-i.sub{
+  font-weight:700!important;font-size:13.5px!important;min-height:40px!important;
+  margin:1px 22px 1px 8px!important;padding:0 14px!important;color:var(--ad-mut)!important;
+  border-inline-start:2px solid var(--ad-line)!important;border-radius:12px 0 0 12px!important;
+}
+html.ds-admin-orig .adr-i.sub.a{
+  background:var(--ad-tint)!important;color:var(--ad-copper2)!important;
+  border-inline-start-color:var(--ad-copper)!important;font-weight:800!important;
+}
+html.ds-admin-orig .adr-f{
+  border-top:1px solid var(--ad-line)!important;padding-top:8px!important;margin-top:8px!important;
+  background:var(--ad-cream)!important;
+}
+
+/* ---------- section headings ---------- */
+html.ds-admin-orig #ab .h3{
+  font-family:Cairo,sans-serif!important;font-weight:900!important;font-size:15px!important;
+  color:var(--ad-copper2)!important;margin:26px 0 10px!important;
+  padding-inline-start:10px!important;border-inline-start:3px solid var(--ad-copper)!important;
+  line-height:1.6!important;
+}
+
+/* ---------- cards ---------- */
+html.ds-admin-orig #ab .box{
+  background:var(--ad-card)!important;border:1px solid var(--ad-line)!important;
+  border-radius:var(--ad-r)!important;padding:16px 18px!important;
+  box-shadow:0 1px 2px rgba(23,19,15,.04)!important;
+}
+html.ds-admin-orig #ab .box+.box{margin-top:10px}
+html.ds-admin-orig #ab .box p{font-size:13.5px!important;line-height:1.8;color:var(--ad-mut)!important}
+html.ds-admin-orig #ab .box small{font-size:12px!important;color:var(--ad-mut)!important}
+
+/* ---------- stats ---------- */
+html.ds-admin-orig #ab .stats{gap:10px!important;margin:0 0 18px!important}
+html.ds-admin-orig #ab .stats .box{padding:14px 16px!important;background:var(--ad-cream2)!important;border-color:var(--ad-line)!important}
+html.ds-admin-orig #ab .stats small{display:block;font-size:12px!important;font-weight:700;color:var(--ad-mut)!important;margin-bottom:2px}
+html.ds-admin-orig #ab .stats b{
+  font-family:Cairo,sans-serif!important;font-weight:900!important;font-size:23px!important;
+  color:var(--ad-ink)!important;letter-spacing:-.01em;
+}
+
+/* ---------- key/value rows ---------- */
+html.ds-admin-orig #ab .kv{
+  padding:9px 0!important;border-bottom:1px dashed var(--ad-line);font-size:13.5px!important;
+  color:var(--ad-ink2)!important;gap:12px;
+}
+html.ds-admin-orig #ab .kv:last-child{border-bottom:0}
+
+/* ---------- form fields ---------- */
+html.ds-admin-orig #ab .fld{margin-bottom:12px!important}
+html.ds-admin-orig #ab .fld label{
+  font-size:12px!important;font-weight:800!important;color:var(--ad-mut)!important;
+  letter-spacing:.02em;margin-bottom:5px!important;
+}
+html.ds-admin-orig #ab input:not([type=checkbox]):not([type=file]):not([type=color]):not([type=range]),
+html.ds-admin-orig #ab select,
+html.ds-admin-orig #ab textarea{
+  min-height:44px!important;border-radius:14px!important;font-size:14px!important;
+  background:#fff!important;border:1px solid var(--ad-line)!important;color:var(--ad-ink)!important;
+  padding:10px 14px!important;
+}
+html.ds-admin-orig #ab input:focus,
+html.ds-admin-orig #ab select:focus,
+html.ds-admin-orig #ab textarea:focus{
+  border-color:var(--ad-copper)!important;box-shadow:0 0 0 3px rgba(162,56,63,.12)!important;
+  background:#fff!important;
+}
+html.ds-admin-orig #ab input[type=checkbox]{width:20px;height:20px;accent-color:var(--ad-copper)}
+html.ds-admin-orig #ab .tr{gap:8px!important;margin-bottom:8px!important}
+
+/* ---------- buttons ---------- */
+html.ds-admin-orig #ab .btn{
+  font-family:Cairo,sans-serif!important;font-weight:800!important;font-size:14.5px!important;
+  border-radius:999px!important;padding:.78em 1.3em!important;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--ad-ink)!important;color:#FBF6EC!important;border:1px solid var(--ad-ink)!important;
+}
+html.ds-admin-orig #ab .btn.o{
+  background:transparent!important;color:var(--ad-ink2)!important;border:1px solid var(--ad-line2)!important;
+}
+html.ds-admin-orig #ab .btn.rd{
+  background:transparent!important;color:#A2383F!important;border:1px solid rgba(162,56,63,.4)!important;
+}
+html.ds-admin-orig #ab .btn.full{width:100%!important}
+html.ds-admin-orig #ab .rm{font-size:12.5px!important;font-weight:800!important;color:var(--ad-copper)!important}
+html.ds-admin-orig #ab .tl .btn{flex:1 1 auto}
+
+/* ---------- quiet text, empty states, errors ---------- */
+html.ds-admin-orig #ab .mu{font-size:13px!important;line-height:1.85;color:var(--ad-mut)!important}
+html.ds-admin-orig #ab .empty{padding:26px 16px!important;text-align:center}
+html.ds-admin-orig #ab .empty h2{font-family:Cairo,sans-serif!important;font-size:17px!important;margin:0 0 6px!important}
+html.ds-admin-orig #ab .err{
+  font-size:12.5px!important;line-height:1.7;background:rgba(162,56,63,.07)!important;
+  border:1px solid rgba(162,56,63,.2)!important;border-radius:12px!important;padding:10px 12px!important;
+}
+html.ds-admin-orig #ab details.box>summary{
+  font-weight:800!important;color:var(--ad-ink)!important;padding:2px 0;cursor:pointer;
+}
+html.ds-admin-orig #ab .shot{border-radius:12px!important;border:1px solid var(--ad-line)!important}
+html.ds-admin-orig #ab .tn{border-radius:10px!important}
+
+/* ---------- home dashboard (#dh is built by dzx.js) ---------- */
+html.ds-admin-orig #dh{
+  background:var(--ad-cream)!important;color:var(--ad-ink)!important;
+  border-radius:var(--ad-r-lg);padding:2px 0 0!important;margin-bottom:6px;
+}
+html.ds-admin-orig #dh .top{padding:6px 2px 12px!important;border-bottom:1px solid var(--ad-line);margin-bottom:12px}
+html.ds-admin-orig #dh .top b{font-family:Cairo,sans-serif!important;font-weight:900!important;color:var(--ad-ink)!important;font-size:19px!important}
+html.ds-admin-orig #dh .top .av{
+  background:var(--ad-copper)!important;color:#fff!important;font-weight:900!important;
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+}
+html.ds-admin-orig #dh .mt{gap:8px!important}
+html.ds-admin-orig #dh .mt button{
+  background:var(--ad-card)!important;border:1px solid var(--ad-line)!important;
+  border-radius:14px!important;padding:10px 12px!important;color:var(--ad-ink2)!important;
+  box-shadow:none!important;
+}
+html.ds-admin-orig #dh .mt button small{color:var(--ad-mut)!important;font-size:11.5px!important;font-weight:700}
+html.ds-admin-orig #dh .mt button b{font-family:Cairo,sans-serif!important;color:var(--ad-ink)!important;font-size:16px!important;font-weight:900}
+html.ds-admin-orig #dh .mt button.on{background:var(--ad-copper)!important;border-color:var(--ad-copper)!important}
+html.ds-admin-orig #dh .mt button.on small,
+html.ds-admin-orig #dh .mt button.on b{color:#fff!important}
+html.ds-admin-orig #dh .pills button{
+  background:transparent!important;border:1px solid var(--ad-line2)!important;
+  border-radius:999px!important;color:var(--ad-ink2)!important;font-weight:800!important;font-size:13px!important;
+  padding:8px 14px!important;
+}
+html.ds-admin-orig #dh .sheet{
+  background:var(--ad-card)!important;border:1px solid var(--ad-line)!important;
+  border-radius:var(--ad-r-lg) var(--ad-r-lg) 0 0!important;box-shadow:none!important;
+  margin-top:14px!important;padding:20px 16px 24px!important;
+}
+html.ds-admin-orig #dh .sheet h2{
+  font-family:Cairo,sans-serif!important;font-weight:900!important;font-size:22px!important;
+  color:var(--ad-ink)!important;margin:0 0 14px!important;
+}
+html.ds-admin-orig #dh .cards button{
+  background:var(--ad-cream2)!important;border:1px solid var(--ad-line)!important;
+  border-radius:16px!important;color:var(--ad-ink2)!important;padding:12px!important;box-shadow:none!important;
+}
+html.ds-admin-orig #dh .cards button small{color:var(--ad-mut)!important;font-size:11.5px!important;font-weight:700;line-height:1.5}
+html.ds-admin-orig #dh .cards button b{font-family:Cairo,sans-serif!important;font-size:20px!important;color:var(--ad-ink)!important;font-weight:900}
+html.ds-admin-orig #dh svg text{fill:var(--ad-mut)!important}
+html.ds-admin-orig #dh svg path[stroke="#333"]{stroke:var(--ad-line)!important}
+
+/* ---------- phone ---------- */
+@media(max-width:560px){
+  html.ds-admin-orig .adb{top:58px!important;padding:10px 2px!important}
+  html.ds-admin-orig .adb b{font-size:17.5px!important}
+  html.ds-admin-orig #ab{padding-bottom:96px}
+  html.ds-admin-orig #ab .box{padding:15px 16px!important}
+  html.ds-admin-orig #ab .stats{grid-template-columns:1fr 1fr!important}
+  html.ds-admin-orig #dh .sheet{border-radius:20px 20px 0 0!important}
+}
+</style>
