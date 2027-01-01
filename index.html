@@ -4412,7 +4412,7 @@ const _rc=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>'abcdefghij
 let CS_SNAP='';
 async function syncCodes(db){try{const L=(C.codes||[]).filter(x=>x&&x.c),now=L.map(x=>String(x.c).toUpperCase()),sig=JSON.stringify(L);if(sig===CS_SNAP)return true;
  let prev=[];try{prev=(JSON.parse(CS_SNAP||'[]')||[]).map(x=>String(x.c).toUpperCase())}catch(e){}
- for(const x of L){const c=String(x.c).toUpperCase();await db.doc('codes/'+c).set({c,p:+x.p||0,exp:x.exp||'',on:x.on===0?0:1,who:String(x.who||'')})}
+ for(const x of L){const c=String(x.c).toUpperCase();await db.doc('codes/'+c).set({c,p:+x.p||0,exp:x.exp||'',on:x.on===0?0:1,who:String(x.who||''),nm:String(x.nm||'')})}
  for(const c of prev)if(!now.includes(c)){try{await db.doc('codes/'+c).delete()}catch(e){}}
  CS_SNAP=sig;return true}catch(e){return false}}
 async function loadCodes(db){try{const q=await db.collection('codes').get(),fromDb=q.docs.map(d=>d.data());let fromCfg=[];
@@ -4422,7 +4422,7 @@ async function loadCodes(db){try{const q=await db.collection('codes').get(),from
  else C.codes=[]}catch(e){}}
 async function ensureCode(c){c=String(c||'').trim().toUpperCase();if(!c)return null;const hit=CS().find(y=>String(y.c).toUpperCase()===c);if(hit)return hit;
  if(/^FR[A-Z0-9]{5}$/.test(c)||/^PICK\d+$/.test(c)||/^EXIT\d+$/.test(c))return null;
- try{const db=await DB,s=await db.doc('codes/'+c).get();if(s&&s.exists){const d=s.data(),x={c:d.c||c,p:+d.p||0,exp:d.exp||'',on:d.on===0?0:1,who:String(d.who||'')};C.codes=[...CS().filter(y=>String(y.c).toUpperCase()!==c),x];return x}}catch(e){}
+ try{const db=await DB,s=await db.doc('codes/'+c).get();if(s&&s.exists){const d=s.data(),x={c:d.c||c,p:+d.p||0,exp:d.exp||'',on:d.on===0?0:1,who:String(d.who||''),nm:String(d.nm||'')};C.codes=[...CS().filter(y=>String(y.c).toUpperCase()!==c),x];return x}}catch(e){}
  return null}
 async function lkCode(code){code=String(code||'').trim().toUpperCase().replace(/\s/g,'');if(!code)return{ok:false,why:'code'};
  try{const db=await DB,t=await db.doc('track/'+code).get();if(!t||!t.exists)return{ok:false,why:'code'};const lid=t.data().l;if(!lid)return{ok:false,why:'noprof'};
@@ -5206,12 +5206,18 @@ document.addEventListener('click',function(e){
 /* ---------- أكواد الخصم: تنظيم الشكل بس ----------
    نفس العناصر بالحرف (نفس الـ id و data-vi و data-v)، اتنقلت في مكانها. */
 html.ds-admin-orig #ab .box.cgc{padding:0;border-radius:16px;overflow:hidden}
-html.ds-admin-orig #ab .cgc-head{display:flex;align-items:center;gap:8px;padding:9px 12px;
+html.ds-admin-orig #ab .cgc-head{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:9px 12px;
   background:var(--ad-cream2);border-bottom:1px solid var(--ad-line)}
-html.ds-admin-orig #ab .cgc-head input[data-vi="cc"]{flex:1 1 auto;min-width:0;border:0!important;background:transparent!important;
+html.ds-admin-orig #ab .cgc-hrow{display:flex;align-items:center;gap:8px}
+html.ds-admin-orig #ab .cgc-head input.cgc-nm[data-vi="cn"]:not([type=checkbox]):not([type=file]):not([type=color]):not([type=range]){width:100%;min-height:0!important;border:0!important;border-bottom:1px solid rgba(162,56,63,.18)!important;background:transparent!important;box-shadow:none!important;
+  padding:1px 0!important;height:auto!important;font-weight:800!important;font-size:13.5px!important;color:var(--ad-ink)!important}
+html.ds-admin-orig #ab .cgc-head input.cgc-nm[data-vi="cn"].cgc-nm-empty:not([type=checkbox]):not([type=file]):not([type=color]):not([type=range]){color:var(--ad-mut)!important;font-weight:700!important;font-size:12.5px!important;
+  border-bottom:1px dashed rgba(162,56,63,.38)!important;border-radius:0}
+html.ds-admin-orig #ab .cgc-head input.cgc-nm[data-vi="cn"]:not([type=checkbox]):not([type=file]):not([type=color]):not([type=range]):focus{outline:2px solid rgba(162,56,63,.35)!important;border-radius:8px!important;box-shadow:none!important;background:transparent!important}
+html.ds-admin-orig #ab .cgc-head input[data-vi="cc"]:not([type=checkbox]):not([type=file]):not([type=color]):not([type=range]){flex:1 1 auto;min-width:0;border:0!important;background:transparent!important;
   box-shadow:none!important;padding:4px 0!important;height:auto!important;font-weight:900!important;font-size:17px!important;
   letter-spacing:.08em;color:var(--ad-ink)!important;direction:ltr;text-align:start}
-html.ds-admin-orig #ab .cgc-head input[data-vi="cc"]:focus{outline:2px solid rgba(162,56,63,.35);border-radius:8px}
+html.ds-admin-orig #ab .cgc-head input[data-vi="cc"]:not([type=checkbox]):not([type=file]):not([type=color]):not([type=range]):focus{outline:2px solid rgba(162,56,63,.35)!important;border-radius:8px!important;box-shadow:none!important}
 html.ds-admin-orig #ab .cgc-foot label.cgc-sw{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;
   color:var(--ad-ink2);margin:0;white-space:nowrap;background:var(--ad-cream2);border:1px solid var(--ad-line);
   border-radius:999px;padding:4px 10px}
@@ -5268,8 +5274,19 @@ function build(box,st){
     else if(/خاص بزائر/.test(s.textContent))locked=s;
   });
   var head=mk('div','cgc-head'),body=mk('div','cgc-body');
-  head.appendChild(ci);
-  head.appendChild(mk('span','cgc-badge cgc-'+st,LB[st]));
+  var hr=mk('div','cgc-hrow');
+  hr.appendChild(ci);
+  hr.appendChild(mk('span','cgc-badge cgc-'+st,LB[st]));
+  head.appendChild(hr);
+  /* اسم الكود: حقل جديد بيتحفظ مع الكود، وبيبان فاضي بوضوح لو لسه من غير اسم */
+  var nm=document.createElement('input');
+  nm.type='text';nm.maxLength=40;nm.className='cgc-nm';
+  nm.setAttribute('data-vi','cn');nm.setAttribute('data-k',String(+ci.dataset.k||0));
+  nm.setAttribute('aria-label','اسم الكود');
+  nm.placeholder='من غير اسم — اكتب اسم للكود';
+  nm.value=String((CS()[+ci.dataset.k||0]||{}).nm||'');
+  if(!nm.value)nm.classList.add('cgc-nm-empty');
+  head.appendChild(nm);
   var f=mk('div','cgc-f');
   if(cp){var c1=mk('div','cgc-cell');c1.appendChild(mk('span','cgc-lb','النسبة %'));c1.appendChild(cp);f.appendChild(c1)}
   if(ce){var c2=mk('div','cgc-cell');c2.appendChild(mk('span','cgc-lb','ينتهي في'));c2.appendChild(ce);f.appendChild(c2)}
@@ -5318,7 +5335,17 @@ function decorate(){
 /* سويتش التشغيل/الإيقاف: البادج والحالة بيتحدثوا فوراً من غير أي تغيير في السلوك */
 document.addEventListener('change',function(e){
   var t=e.target;
-  if(!t||!t.dataset||t.dataset.vi!=='co')return;
+  if(!t||!t.dataset)return;
+  if(t.dataset.vi==='cn'){
+    var i=+t.dataset.k,x=CS()[i];
+    if(!x)return;
+    x.nm=String(t.value||'').trim().slice(0,40);
+    t.value=x.nm;
+    t.classList.toggle('cgc-nm-empty',!x.nm);
+    try{save()}catch(_){}
+    return;
+  }
+  if(t.dataset.vi!=='co')return;
   setTimeout(function(){try{decorate()}catch(_){}},0);
 });
 var aCodes1=aCodes;
