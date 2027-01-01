@@ -5175,3 +5175,127 @@ document.addEventListener('click',function(e){
 });
 })();
 </script>
+<style id="ds-codes-ui-css">
+/* ---------- أكواد الخصم: تنظيم الشكل بس ----------
+   نفس العناصر بالحرف (نفس الـ id و data-vi و data-v)، اتنقلت في مكانها. */
+html.ds-admin-orig #ab .box.cgc{padding:0;border-radius:16px;overflow:hidden}
+html.ds-admin-orig #ab .cgc-head{display:flex;align-items:center;gap:8px;padding:9px 12px;
+  background:var(--ad-cream2);border-bottom:1px solid var(--ad-line)}
+html.ds-admin-orig #ab .cgc-head input[data-vi="cc"]{flex:1 1 auto;min-width:0;border:0!important;background:transparent!important;
+  box-shadow:none!important;padding:4px 0!important;height:auto!important;font-weight:900!important;font-size:17px!important;
+  letter-spacing:.08em;color:var(--ad-ink)!important;direction:ltr;text-align:start}
+html.ds-admin-orig #ab .cgc-head input[data-vi="cc"]:focus{outline:2px solid rgba(162,56,63,.35);border-radius:8px}
+html.ds-admin-orig #ab .cgc-foot label.cgc-sw{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;
+  color:var(--ad-ink2);margin:0;white-space:nowrap;background:var(--ad-cream2);border:1px solid var(--ad-line);
+  border-radius:999px;padding:4px 10px}
+html.ds-admin-orig #ab .cgc-foot label.cgc-sw input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#A2383F}
+html.ds-admin-orig #ab .cgc-badge{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;white-space:nowrap;
+  border:1px solid transparent;flex:0 0 auto}
+html.ds-admin-orig #ab .cgc-badge.cgc-on{background:rgba(162,56,63,.10);color:#7C2B33;border-color:rgba(162,56,63,.28)}
+html.ds-admin-orig #ab .cgc-badge.cgc-off{background:#EDE7DE;color:#6E5F60;border-color:rgba(110,95,96,.22)}
+html.ds-admin-orig #ab .cgc-badge.cgc-exp{background:rgba(162,56,63,.14);color:#A2383F;border-color:rgba(162,56,63,.45)}
+html.ds-admin-orig #ab .cgc-body{padding:10px 12px 12px}
+html.ds-admin-orig #ab .cgc-f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.ds-admin-orig #ab .cgc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+html.ds-admin-orig #ab .cgc-cell{display:flex;flex-direction:column;gap:4px;min-width:0}
+html.ds-admin-orig #ab .cgc-lb{font-size:11px;font-weight:800;color:var(--ad-mut)}
+html.ds-admin-orig #ab .cgc-cell input,html.ds-admin-orig #ab .cgc-cell select{width:100%;margin:0}
+html.ds-admin-orig #ab .cgc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:10px;padding-top:10px;border-top:1px dashed var(--ad-line)}
+html.ds-admin-orig #ab .box.cgc-off{opacity:.72}
+html.ds-admin-orig #ab .box.cgc-off .cgc-head{background:#F2EDE6}
+html.ds-admin-orig #ab .box.cgc-exp{border-color:rgba(162,56,63,.5)!important}
+html.ds-admin-orig #ab .box.cgc-exp .cgc-head{background:rgba(162,56,63,.07)}
+html.ds-admin-orig #ab .cgc-sum{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:800;
+  color:var(--ad-ink2);margin:0 0 10px}
+html.ds-admin-orig #ab .cgc-sum span{background:var(--ad-cream2);border:1px solid var(--ad-line);
+  border-radius:999px;padding:4px 10px}
+html.ds-admin-orig #ab .cgc-sum span.cgc-s-off{color:#6E5F60;background:#EFEAE2}
+html.ds-admin-orig #ab .cgc-sum span.cgc-s-exp{color:#A2383F;border-color:rgba(162,56,63,.4);background:rgba(162,56,63,.07)}
+</style>
+<script id="ds-codes-ui-js">
+/* ============================================================================
+   أكواد الخصم: تنظيم الشكل بس. كل عنصر أصلي (input/select/checkbox/زرار الحذف)
+   بيتنقل زي ما هو بنفس data-vi و data-v و data-k، فمفيش أي سلوك بيتغير.
+   ========================================================================== */
+(function(){
+'use strict';
+if(typeof aCodes!=='function')return;
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function stateOf(x){
+  if(x.exp&&Date.now()>new Date(x.exp+'T23:59:59').getTime())return 'exp';
+  return (+x.on===0)?'off':'on';
+}
+var LB={on:'فعّال',off:'متوقف',exp:'منتهي'};
+function build(box,st){
+  var ci=box.querySelector('[data-vi="cc"]');
+  var cp=box.querySelector('[data-vi="cp"]');
+  var ce=box.querySelector('[data-vi="ce"]');
+  var cw=box.querySelector('[data-vi="cw"]');
+  var cf=box.querySelector('[data-vi="cf"]');
+  var co=box.querySelector('[data-vi="co"]');
+  var del=box.querySelector('[data-v="cdel"]');
+  var used=null,locked=null;
+  [].slice.call(box.querySelectorAll('.mu')).forEach(function(s){
+    if(/اتستخدم/.test(s.textContent))used=s;
+    else if(/خاص بزائر/.test(s.textContent))locked=s;
+  });
+  var head=mk('div','cgc-head'),body=mk('div','cgc-body');
+  head.appendChild(ci);
+  head.appendChild(mk('span','cgc-badge cgc-'+st,LB[st]));
+  var f=mk('div','cgc-f');
+  if(cp){var c1=mk('div','cgc-cell');c1.appendChild(mk('span','cgc-lb','النسبة %'));c1.appendChild(cp);f.appendChild(c1)}
+  if(ce){var c2=mk('div','cgc-cell');c2.appendChild(mk('span','cgc-lb','ينتهي في'));c2.appendChild(ce);f.appendChild(c2)}
+  if(f.childNodes.length)body.appendChild(f);
+  var row=mk('div','cgc-row');
+  if(cw){var c3=mk('div','cgc-cell');c3.appendChild(mk('span','cgc-lb','مين يستخدمه'));c3.appendChild(cw);row.appendChild(c3)}
+  else if(locked)row.appendChild(locked);
+  if(cf){var c4=mk('div','cgc-cell');c4.appendChild(mk('span','cgc-lb','موبايل العميل'));c4.appendChild(cf);row.appendChild(c4)}
+  if(row.childNodes.length)body.appendChild(row);
+  var foot=mk('div','cgc-foot');
+  if(co){var lab=co.closest('label')||co;lab.classList.add('cgc-sw');foot.appendChild(lab)}
+  foot.appendChild(used||mk('span','mu',''));
+  foot.appendChild(del||mk('span'));
+  body.appendChild(foot);
+  box.textContent='';
+  box.appendChild(head);box.appendChild(body);
+}
+function decorate(){
+  var ab=document.getElementById('ab');if(!ab)return;
+  var cards=[].slice.call(ab.querySelectorAll(':scope > .box')).filter(function(b){return b.querySelector('[data-vi="cc"]')});
+  if(!cards.length)return;
+  var n={on:0,off:0,exp:0};
+  cards.forEach(function(box){
+    var ci=box.querySelector('[data-vi="cc"]');
+    var i=+ci.dataset.k,x=(CS()[i]||{}),st=stateOf(x);
+    n[st]++;
+    box.classList.add('cgc');
+    box.classList.remove('cgc-on','cgc-off','cgc-exp');
+    box.classList.add('cgc-'+st);
+    if(box.getAttribute('data-cgc')){
+      var bd=box.querySelector('.cgc-badge');
+      if(bd){bd.className='cgc-badge cgc-'+st;bd.textContent=LB[st]}
+      return;
+    }
+    box.setAttribute('data-cgc','1');
+    build(box,st);
+  });
+  var sum=ab.querySelector('.cgc-sum');
+  if(!sum){sum=mk('div','cgc-sum');ab.insertBefore(sum,cards[0])}
+  sum.textContent='';
+  sum.appendChild(mk('span','',cards.length+' كود'));
+  if(n.on)sum.appendChild(mk('span','',n.on+' فعّال'));
+  if(n.off)sum.appendChild(mk('span','cgc-s-off',n.off+' متوقف'));
+  if(n.exp)sum.appendChild(mk('span','cgc-s-exp',n.exp+' منتهي'));
+}
+/* سويتش التشغيل/الإيقاف: البادج والحالة بيتحدثوا فوراً من غير أي تغيير في السلوك */
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(!t||!t.dataset||t.dataset.vi!=='co')return;
+  setTimeout(function(){try{decorate()}catch(_){}},0);
+});
+var aCodes1=aCodes;
+aCodes=function(){aCodes1.apply(this,arguments);try{decorate()}catch(e){}};
+try{decorate()}catch(e){}
+})();
+</script>
