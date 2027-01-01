@@ -2432,8 +2432,8 @@ const save=()=>{SV=SV.then(async()=>{const db=await DB;await db.doc('config/main
 async function admin(){if(!LOG){location.hash='login';return}app.innerHTML='<p class="mu">جارٍ التحميل…</p>';const db=await DB;let ow=false;try{const u=await claude.use('user');ow=!!u&&await u.isOwner()}catch(e){}
 if(!db){app.innerHTML='<div class="empty"><h2>التخزين مش متاح</h2><p class="mu">افتح الصفحة من حساب Claude بتاعك.</p><a class="btn" href="#shop">رجوع</a></div>';return}OW=ow;
 try{const q=await db.collection('orders').get();OR=q.docs.flatMap(d=>Object.values(d.data()).map(o=>({...o,_u:d.id}))).sort((a,b)=>b.at-a.at)}catch(e){OR=[]}av()}
-function av(){const TL={home:'الرئيسية',orders:'الطلبات',products:'المنتجات',stock:'المخزون',print:'أسعار الطباعة',crm:'نشاط العملاء',wh:'طلبات الجملة',ann:'الشريط العلوي',conv:'أدوات زيادة المبيعات',loy:'الولاء والإحالة',codes:'أكواد الخصم',pick:'كروت الخصم 🎁',disc:'خصومات الكمية',rev:'آراء العملاء',faq:'الأسئلة الشائعة',stats:'الإحصائيات',theme:'الإعدادات العامة'};
-app.innerHTML=`<div class="adb"><button class="adm" data-v="nav" aria-label="القائمة">☰</button><b>${TL[AT]||''}</b><a class="mu" href="#shop">عرض المتجر ↗</a></div>${OW?'':'<p class="err">مش داخل بحساب المالك على Claude، فمش هتقدر تحفظ أو تشوف الطلبات.</p>'}<div id="ab"></div>${navHtml()}`;({home:aHome,orders:aOrders,products:aProds,disc:aDisc,print:aPrint,theme:aTheme,crm:aCrm,stats:aStats,codes:aCodes,pick:aPick,stock:aStock,wh:aWh,rev:aRev,faq:aFaq,ann:aAnn,conv:aConv,loy:aLoy})[AT]()}
+function av(){const TL={home:'الرئيسية',orders:'الطلبات',customers:'العملاء',products:'المنتجات',stock:'المخزون',print:'أسعار الطباعة',crm:'نشاط العملاء',wh:'طلبات الجملة',ann:'الشريط العلوي',conv:'أدوات زيادة المبيعات',loy:'الولاء والإحالة',codes:'أكواد الخصم',pick:'كروت الخصم 🎁',disc:'خصومات الكمية',rev:'آراء العملاء',faq:'الأسئلة الشائعة',stats:'الإحصائيات',theme:'الإعدادات العامة'};
+app.innerHTML=`<div class="adb"><button class="adm" data-v="nav" aria-label="القائمة">☰</button><b>${TL[AT]||''}</b><a class="mu" href="#shop">عرض المتجر ↗</a></div>${OW?'':'<p class="err">مش داخل بحساب المالك على Claude، فمش هتقدر تحفظ أو تشوف الطلبات.</p>'}<div id="ab"></div>${navHtml()}`;({home:aHome,orders:aOrders,customers:aCustomers,products:aProds,disc:aDisc,print:aPrint,theme:aTheme,crm:aCrm,stats:aStats,codes:aCodes,pick:aPick,stock:aStock,wh:aWh,rev:aRev,faq:aFaq,ann:aAnn,conv:aConv,loy:aLoy})[AT]()}
 const waU=o=>{let p=String(o.p).replace(/\D/g,'');if(p.startsWith('0'))p='20'+p.slice(1);const L=o.items.map(i=>{const b=byId[i.pid]||BASE.find(x=>x.id===i.pid)||{name:i.pid,colors:[]};return`- ${b.name} | ${(b.colors[i.c]||{}).n||''} | ${i.s} | ×${i.q}${i.custom?' | تصميم مخصص: '+i.custom.desc:''}`}).join('\n');
 const m=`أهلاً ${o.n} 👋\nمعاك DASOS بخصوص طلبك رقم ${o.no}:\n${L}\nالشحن: ${o.ship} ج.م\nالإجمالي: ${o.tot} ج.م${o.pay==='dep'?`\nالعربون: ${o.dep} ج.م على ${pmN(o)} ${pmA(o)}`:' (كاش عند الاستلام)'}\n\nمحتاجين تأكيدك إنك هتنفّذ الطلب بالمواصفات دي (اللون والمقاس والتصميم) علشان نبدأ التجهيز. ✅`;return`https://wa.me/${p}?text=${encodeURIComponent(m)}`};
 let OP='';const gO=k=>C.add.find(x=>x.id===k)||(C.ov[k]=C.ov[k]||{}),hx=c=>/^#[0-9a-f]{3,8}$/i.test(c.h);
@@ -2538,7 +2538,7 @@ else if(a==='wh'){C.wh=t.checked?1:0;apply()}
 else if(a==='rn')C.rv[i].n=t.value;else if(a==='rt')C.rv[i].t=t.value;else if(a==='rs')C.rv[i].s=Math.max(1,Math.min(5,+t.value||5));
 else if(a==='qq'||a==='qa'){if(!(C.faq&&C.faq.length))C.faq=FAQD();C.faq[i][a==='qq'?'q':'a']=t.value}
 else return;await save();if(a==='cw'&&AT==='codes')aCodes()}catch(err){toast('مقدرتش أحفظ — لازم تكون المالك')}});
-const NAVO={},NAVG=[['home','🏠','الرئيسية'],['orders','📥','الطلبات'],['products','🏷️','المنتجات',[['products','كل المنتجات'],['stock','المخزون'],['print','أسعار الطباعة']]],['cust','👤','العملاء',[['crm','نشاط العملاء'],['wh','طلبات الجملة']]],['dsc','％','الخصومات',[['codes','أكواد الخصم'],['pick','كروت الخصم 🎁'],['disc','خصومات الكمية']]],['cont','🗂️','المحتوى',[['@edit','محرر المتجر 🎨'],['rev','آراء العملاء'],['faq','الأسئلة الشائعة']]],['mkt','📣','التسويق',[['ann','الشريط العلوي والعدّاد'],['conv','أدوات زيادة المبيعات'],['loy','الولاء والإحالة']]],['stats','📊','الإحصائيات'],['store','🏬','المتجر',[['theme','الإعدادات العامة']]]];
+const NAVO={},NAVG=[['home','🏠','الرئيسية'],['orders','📥','الطلبات'],['products','🏷️','المنتجات',[['products','كل المنتجات'],['stock','المخزون'],['print','أسعار الطباعة']]],['cust','👤','العملاء',[['customers','قائمة العملاء'],['crm','نشاط العملاء'],['wh','طلبات الجملة']]],['dsc','％','الخصومات',[['codes','أكواد الخصم'],['pick','كروت الخصم 🎁'],['disc','خصومات الكمية']]],['cont','🗂️','المحتوى',[['@edit','محرر المتجر 🎨'],['rev','آراء العملاء'],['faq','الأسئلة الشائعة']]],['mkt','📣','التسويق',[['ann','الشريط العلوي والعدّاد'],['conv','أدوات زيادة المبيعات'],['loy','الولاء والإحالة']]],['stats','📊','الإحصائيات'],['store','🏬','المتجر',[['theme','الإعدادات العامة']]]];
 const navHtml=()=>`<div class="adr"><div class="adr-bg" data-v="nav"></div><nav class="adr-p"><div class="adr-x"><b>DASOS Admin</b><button data-v="nav" aria-label="إغلاق">✕</button></div>${NAVG.map(g=>{if(!g[3])return`<button class="adr-i${AT===g[0]?' a':''}" data-a="tab" data-k="${g[0]}"><span>${g[1]}</span>${g[2]}</button>`;const act=g[3].some(x=>x[0]===AT),op=NAVO[g[0]]===undefined?act:NAVO[g[0]];return`<div><button class="adr-i${act?' a2':''}" data-v="ng" data-k="${g[0]}"><span>${g[1]}</span>${g[2]}<i>${op?'▴':'▾'}</i></button>${op?g[3].map(x=>x[0][0]==='@'?`<a class="adr-i sub" href="#${x[0].slice(1)}">${x[1]}</a>`:`<button class="adr-i sub${AT===x[0]?' a':''}" data-a="tab" data-k="${x[0]}">${x[1]}</button>`).join(''):''}</div>`}).join('')}<div class="adr-f"><a class="adr-i" href="#shop"><span>🛍️</span>عرض المتجر</a><button class="adr-i" data-a="out"><span>🚪</span>تسجيل خروج</button></div></nav></div>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v=nav],[data-v=ng]');if(!b)return;const d=$('.adr');if(!d)return;if(b.dataset.v==='nav'){d.classList.toggle('on');return}const k=b.dataset.k,g=NAVG.find(x=>x[0]===k),act=g[3].some(x=>x[0]===AT);NAVO[k]=NAVO[k]===undefined?!act:!NAVO[k];const on=d.classList.contains('on');d.outerHTML=navHtml();if(on)$('.adr').classList.add('on')});
 function aHome(){const t0=new Date();t0.setHours(0,0,0,0);const ok=OR.filter(o=>o.st!=='x'),td=ok.filter(o=>o.at>=t0.getTime()),sum=a=>a.reduce((s,o)=>s+(+o.tot||0),0),pend=OR.filter(o=>o.pay==='dep'&&(!o.st||o.st==='new')).length,nw=OR.filter(o=>!o.st||o.st==='new').length,K=(l,v,t,id)=>`<button class="box adk" data-a="tab" data-k="${t}"><b${id?` id="${id}"`:''}>${v}</b><span class="mu">${l}</span></button>`;
@@ -4447,4 +4447,215 @@ const wheelPrev=()=>{if(location.hash==='#wheel'){location.hash='home';setTimeou
 <script>
 const AR1=aRev;aRev=function(){AR1();const R=C.rv||[],ok=R.filter(x=>x&&(x.t||x.img)).length,hid=(C.sh||[]).includes('rev');$('#ab').insertAdjacentHTML('afterbegin',`<div class="box" style="border:2px solid ${hid||ok<R.length?'#e5383b':'#2b9348'}"><b>${ok} رأي ظاهر من ${R.length}</b>${ok<R.length?'<p class="mu" style="margin:4px 0">فيه رأي فاضي (من غير نص ولا صورة)، ما بيظهرش.</p>':''}${hid?'<p style="margin:4px 0">⚠️ قسم «آراء العملاء» مخفي من محرر المتجر.</p><button class="btn" type="button" data-rvs="1">إظهار القسم</button>':'<p class="mu" style="margin:4px 0">القسم ظاهر في الصفحة الرئيسية تحت «ليه DASOS؟».</p>'}</div>`)};
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-rvs]'))return;C.sh=(C.sh||[]).filter(k=>k!=='rev');try{await save();toast('القسم ظاهر دلوقتي ✓')}catch(x){toast('مقدرتش أحفظ')}aRev()});
+</script>
+<style id="ds-cust-css">
+/* ---------- admin: تبويب العملاء ---------- */
+.cu-set{margin-bottom:12px}
+.cu-lbl{display:block;font-weight:800;font-size:13px;color:var(--ds-muted,#6E5F60);margin-bottom:6px}
+.cu-set textarea{width:100%;min-height:92px;line-height:1.75;font-size:14.5px}
+.cu-hint{color:var(--ds-muted,#6E5F60);font-size:12.5px;line-height:1.7;margin:8px 0 0}
+.cu-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 6px}
+.cu-bar input{flex:1 1 190px;min-width:0}
+.cu-bar .btn{flex:0 0 auto;font-size:14px;padding:.72em 1.15em}
+.cu-sum{color:var(--ds-muted,#6E5F60);font-size:13px;margin:0 0 10px}
+.cu-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));padding-bottom:64px}
+.cu-c{padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+.cu-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cu-hd b{font-size:15.5px;color:var(--ds-cream,#171310);line-height:1.4}
+.cu-gov{font-size:12px;color:var(--ds-muted,#6E5F60);background:var(--ds-surface-2,#FAF1F0);border:1px solid var(--ds-line,rgba(124,43,51,.14));border-radius:999px;padding:2px 9px;white-space:nowrap}
+.cu-ph{font-size:15px;font-weight:800;color:var(--ds-copper-2,#7C2B33);text-decoration:none;letter-spacing:.4px;direction:ltr;text-align:start}
+.cu-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ds-muted,#6E5F60)}
+.cu-meta b{color:var(--ds-cream-2,#3A2B2D);font-weight:800}
+.cu-nos{display:flex;flex-wrap:wrap;gap:6px}
+.cu-no{font-size:11.5px;color:var(--ds-cream-2,#3A2B2D);background:var(--ds-surface-2,#FAF1F0);border:1px solid var(--ds-line,rgba(124,43,51,.14));border-radius:8px;padding:1px 7px;direction:ltr}
+.cu-no.cu-x{opacity:.5;text-decoration:line-through}
+html #app .cu-list a.cu-wa{background:#A2383F !important;border:1px solid #A2383F !important;color:#fff !important;box-shadow:none !important;text-align:center;margin-top:2px;font-size:14.5px;padding:.8em 1.2em}
+html #app .cu-list a.cu-wa:hover{background:#7C2B33 !important;border-color:#7C2B33 !important}
+.cu-empty{padding:20px;text-align:center;color:var(--ds-muted,#6E5F60);font-size:14px;grid-column:1/-1}
+@media(max-width:560px){.cu-list{grid-template-columns:1fr}.cu-bar input{flex:1 1 100%}.cu-bar .btn{flex:1 1 0;min-width:0}}
+</style>
+<script id="ds-cust-tab">
+/* DASOS admin — تبويب «العملاء» (قائمة العملاء)
+   بيقرا نفس بيانات الطلبات اللي لوحة التحكم بتقراها (OR) وبيجمّع العملاء منها من غير أي تخزين موازي،
+   ومن غير أي تغيير في شكل سجلات الطلبات. مفيش إرسال تلقائي ولا إرسال جماعي: كل عميل له زرار واتساب
+   بيفتح محادثة واحدة جاهزة في واتساب المالك، وهو يعدّل ويبعت بنفسه. */
+(function(){
+'use strict';
+var TPL_KEY='dasos_cust_tpl';
+var DEF_TPL='أهلاً {الاسم}\nمعاك DASOS. عندنا عرض خاص لعملائنا القدامى — تحب أبعتهولك؟';
+var CU=[],CUERR=false;
+
+function tplGet(){try{var v=localStorage.getItem(TPL_KEY);return v==null?DEF_TPL:v}catch(e){return DEF_TPL}}
+function tplSet(v){try{localStorage.setItem(TPL_KEY,v)}catch(e){}}
+function dateStr(at){var d=new Date(+at||0);if(!at||isNaN(d.getTime()))return '—';return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
+function ordersWord(n){return n===1?'طلب واحد':n===2?'طلبين':n+' طلبات'}
+function money(n){return fmt(+n||0)}
+
+function phone(v){
+  var d=String(v==null?'':v).replace(/\D/g,'');
+  var o={key:'',wa:'',show:String(v==null?'':v).trim()};
+  if(!d)return o;
+  if(d.indexOf('0020')===0)d=d.slice(4);
+  if(d.length>=12&&d.indexOf('20')===0)d=d.slice(2);
+  if(d.length===11&&d.charAt(0)==='0')d=d.slice(1);
+  if(!d)return o;
+  o.key=d.slice(-10);
+  o.wa=(d.length===10&&d.charAt(0)==='1')?'20'+d:d;
+  return o;
+}
+
+function build(){
+  var m={},i,o,c,ph,at,key;
+  for(i=0;i<OR.length;i++){
+    o=OR[i]||{};ph=phone(o.p);
+    key=ph.key||('n:'+String(o.n||''));
+    c=m[key];
+    if(!c){c=m[key]={key:key,name:'',phone:'',gov:'',wa:ph.wa,count:0,total:0,canceled:0,last:0,orders:[]}}
+    c.orders.push(o);c.count++;
+    if(o.st==='x')c.canceled++;else c.total+=(+o.tot||0);
+    at=+o.at||0;
+    if(at>=c.last){
+      c.last=at;
+      if(o.n)c.name=String(o.n);
+      if(o.g)c.gov=String(o.g);
+      if(o.p)c.phone=String(o.p);
+      if(ph.wa)c.wa=ph.wa;
+    }else{
+      if(!c.name&&o.n)c.name=String(o.n);
+      if(!c.gov&&o.g)c.gov=String(o.g);
+      if(!c.phone&&o.p)c.phone=String(o.p);
+    }
+  }
+  var L=Object.keys(m).map(function(k){return m[k]});
+  L.forEach(function(c){c.orders.sort(function(a,b){return (+b.at||0)-(+a.at||0)})});
+  L.sort(function(a,b){return b.last-a.last});
+  return L;
+}
+
+function tplNow(){var el=document.getElementById('cuTpl');return el?el.value:tplGet()}
+function msgFor(c){return String(tplNow()||'').replace(/\{\s*(الاسم|name)\s*\}/gi,(c.name||'عميلنا العزيز'))}
+function waHref(c){return c.wa?('https://wa.me/'+c.wa+'?text='+encodeURIComponent(msgFor(c))):''}
+
+function card(c){
+  var nos=c.orders.map(function(o){
+    var x=o.st==='x';
+    return '<span class="cu-no'+(x?' cu-x':'')+'"'+(x?' title="ملغي"':'')+'>#'+esc(o.no||'')+'</span>';
+  }).join('');
+  var wa=waHref(c);
+  return '<article class="box cu-c">'+
+    '<div class="cu-hd"><b>'+esc(c.name||'من غير اسم')+'</b>'+(c.gov?'<span class="cu-gov">'+esc(c.gov)+'</span>':'')+'</div>'+
+    (c.phone?'<a class="cu-ph" href="tel:'+esc(String(c.phone).replace(/[^\d+]/g,''))+'">'+esc(c.phone)+'</a>':'<span class="cu-meta">من غير رقم</span>')+
+    '<div class="cu-meta"><span><b>'+ordersWord(c.count)+'</b>'+(c.canceled?' · '+c.canceled+' ملغي':'')+'</span><span><b>'+money(c.total)+'</b></span><span>آخر طلب '+dateStr(c.last)+'</span></div>'+
+    '<div class="cu-nos">'+nos+'</div>'+
+    (wa?'<a class="btn cu-wa" data-cu-wa="'+esc(c.key)+'" href="'+esc(wa)+'" target="_blank" rel="noopener">واتساب</a>':'<span class="cu-meta">مفيش رقم يتبعت عليه</span>')+
+  '</article>';
+}
+
+function render(){
+  var box=document.getElementById('cuList'),sum=document.getElementById('cuSum');
+  if(!box)return;
+  var qEl=document.getElementById('cuQ'),q=qEl?qEl.value.trim():'',ql=q.toLowerCase(),qd=q.replace(/\D/g,'');
+  var list=CU;
+  if(q){
+    list=CU.filter(function(c){
+      if((c.name||'').toLowerCase().indexOf(ql)>=0)return true;
+      if(qd&&String(c.phone).replace(/\D/g,'').indexOf(qd)>=0)return true;
+      if(qd&&c.wa&&c.wa.indexOf(qd)>=0)return true;
+      return false;
+    });
+  }
+  var tot=CU.reduce(function(a,c){return a+c.count},0);
+  if(sum)sum.textContent=CU.length?(CU.length+' عميل · '+tot+' طلب'+(q?' · ظاهر '+list.length:'')):'';
+  box.innerHTML=list.length?list.map(card).join(''):('<div class="box cu-empty">'+(CU.length?'مفيش عميل بالاسم أو الرقم ده':'لسه مفيش عملاء — أول ما يوصل طلب هيظهر هنا')+'</div>');
+}
+
+async function cuFetch(){
+  try{
+    var db=await DB;
+    if(!db){CUERR=true;return false}
+    var q=await db.collection('orders').get();
+    OR=q.docs.flatMap(function(d){return Object.values(d.data()).map(function(o){return Object.assign({},o,{_u:d.id})})}).sort(function(a,b){return (+b.at||0)-(+a.at||0)});
+    CUERR=false;return true;
+  }catch(e){CUERR=true;return false}
+}
+
+async function fill(){
+  if(!OR.length)await cuFetch();
+  CU=build();
+  var box=document.getElementById('cuList');
+  if(!box)return;
+  if(!CU.length&&CUERR){
+    box.innerHTML='<div class="box cu-empty">مش قادر أقرأ الطلبات. سجّل الدخول بحساب المالك على Firebase واضغط «تحديث».</div>';
+    var s=document.getElementById('cuSum');if(s)s.textContent='';
+    return;
+  }
+  render();
+}
+
+function aCustomers(){
+  if(!LOG){location.hash='login';return}
+  var ab=document.getElementById('ab');
+  if(!ab)return;
+  ab.innerHTML=
+    '<div class="box cu-set"><label class="cu-lbl" for="cuTpl">رسالة العرض</label>'+
+    '<textarea id="cuTpl" rows="3"></textarea>'+
+    '<p class="cu-hint">اكتب <b>{الاسم}</b> في أي مكان وهيتحوّل لاسم العميل. كل زرار واتساب بيفتح محادثة واحدة جاهزة بالرسالة دي، وتقدر تعدّل الكلام قبل ما تبعت. مفيش إرسال تلقائي ولا إرسال جماعي.</p></div>'+
+    '<div class="cu-bar"><input id="cuQ" type="search" placeholder="دوّر بالاسم أو الموبايل" aria-label="بحث بالاسم أو الموبايل"><button class="btn o" type="button" data-cu="csv">نزّل CSV</button><button class="btn o" type="button" data-cu="reload">تحديث</button></div>'+
+    '<p class="cu-sum" id="cuSum"></p><div id="cuList" class="cu-list"><div class="box cu-empty">جارٍ التحميل…</div></div>';
+  var t=document.getElementById('cuTpl');
+  if(t)t.value=tplGet();
+  fill();
+}
+
+function syncWa(){
+  var L=document.querySelectorAll('[data-cu-wa]'),i,j,c;
+  for(i=0;i<L.length;i++){
+    c=null;
+    for(j=0;j<CU.length;j++){if(CU[j].key===L[i].getAttribute('data-cu-wa')){c=CU[j];break}}
+    if(c)L[i].setAttribute('href',waHref(c));
+  }
+}
+
+function csv(){
+  var rows=[['الاسم','الموبايل','المحافظة','عدد الطلبات','إجمالي الشراء','تاريخ آخر طلب','أرقام الطلبات']];
+  CU.forEach(function(c){
+    rows.push([c.name||'',c.phone||'',c.gov||'',c.count,c.total||0,dateStr(c.last),c.orders.map(function(o){return o.no||''}).join(' ')]);
+  });
+  var body=rows.map(function(r){
+    return r.map(function(v){
+      var s=String(v==null?'':v);
+      return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+    }).join(',');
+  }).join('\r\n');
+  try{
+    var blob=new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'});
+    var url=URL.createObjectURL(blob),a=document.createElement('a'),d=new Date();
+    a.href=url;
+    a.download='dasos-customers-'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.csv';
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(url);if(a.parentNode)a.parentNode.removeChild(a)},2000);
+    if(typeof toast==='function')toast('نزّل ملف العملاء ✓');
+  }catch(e){if(typeof toast==='function')toast('مقدرتش أنزّل الملف')}
+}
+
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(!t||!t.id)return;
+  if(t.id==='cuTpl'){tplSet(t.value);syncWa();return}
+  if(t.id==='cuQ')render();
+});
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-cu]'):null;
+  if(!b)return;
+  var a=b.getAttribute('data-cu');
+  if(a==='csv'){csv();return}
+  if(a==='reload'){
+    CU=[];CUERR=false;
+    var box=document.getElementById('cuList');
+    if(box)box.innerHTML='<div class="box cu-empty">جارٍ التحميل…</div>';
+    fill();
+  }
+});
+window.aCustomers=aCustomers;
+})();
 </script>
